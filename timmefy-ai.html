@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Timmefy AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: Glas-Sidebar links, zentrierter Chat, schwebende Glas-Dock unten, Drawer rechts für Verknüpfungen */
+:root{
+  --bg:#05030c;
+  --ink:#f4f1ff;
+  --muted:#a59cc8;
+  --violet:#8b5cf6;
+  --blue:#3b82f6;
+  --indigo:#6366f1;
+  --danger:#fb7185;
+  --ok:#4ade80;
+  --grad:linear-gradient(135deg,#8b5cf6 0%,#6366f1 50%,#3b82f6 100%);
+  --glass-bg:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.035));
+  --glass-line:rgba(255,255,255,.14);
+  --font-d:"Space Grotesk","Inter",system-ui,sans-serif;
+  --font-b:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--font-b);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Hintergrund */
+.bg{position:fixed;inset:0;overflow:hidden;z-index:0;background:radial-gradient(120% 90% at 50% 0%,#120a2b 0%,#05030c 60%)}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;animation:drift 22s ease-in-out infinite alternate}
+.o1{width:52vmax;height:52vmax;background:#7c3aed;left:-14vmax;top:-18vmax}
+.o2{width:46vmax;height:46vmax;background:#2563eb;right:-16vmax;top:18vh;animation-duration:28s;animation-delay:-6s}
+.o3{width:38vmax;height:38vmax;background:#4c1d95;left:28vw;bottom:-22vmax;animation-duration:32s;animation-delay:-12s}
+@keyframes drift{to{transform:translate3d(6vmax,4vmax,0) scale(1.12)}}
+
+/* Liquid Glass */
+.glass{position:relative;background:var(--glass-bg);border:1px solid var(--glass-line);
+  -webkit-backdrop-filter:blur(26px) saturate(185%);backdrop-filter:blur(26px) saturate(185%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.06),inset 0 0 28px rgba(255,255,255,.035),0 14px 44px rgba(0,0,0,.45)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(120% 70% at 12% -10%,rgba(255,255,255,.22),transparent 55%),linear-gradient(115deg,transparent 60%,rgba(139,92,246,.10))}
+.glass>*{position:relative}
+
+/* Grundlayout */
+.app{position:relative;z-index:1;display:grid;grid-template-columns:292px minmax(0,1fr);gap:14px;height:100dvh;
+  padding-block:14px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+.side{border-radius:28px;display:flex;flex-direction:column;gap:14px;padding:16px;min-height:0}
+.brand{display:flex;align-items:center;gap:12px;font:600 21px var(--font-d);letter-spacing:-.01em}
+.brand b{font-weight:700;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{width:34px;height:34px;border-radius:50%;flex:none;
+  background:radial-gradient(circle at 30% 25%,#fff 0,rgba(255,255,255,.0) 28%),conic-gradient(from 200deg,#8b5cf6,#3b82f6,#6366f1,#c084fc,#8b5cf6);
+  box-shadow:0 0 22px rgba(139,92,246,.7),inset 0 0 10px rgba(255,255,255,.4)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:999px;font-weight:500;
+  background:rgba(255,255,255,.07);border:1px solid var(--glass-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);transition:.18s}
+.btn:hover{background:rgba(255,255,255,.13)}
+.btn.primary{background:var(--grad);border-color:rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 24px rgba(99,102,241,.45)}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn.danger{color:var(--danger)}
+.chatlist{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:4px;margin-inline:-6px;padding-inline:6px}
+.chat-item{display:flex;align-items:center;gap:6px;padding:10px 12px;border-radius:16px;cursor:pointer;color:var(--muted);border:1px solid transparent;transition:.15s}
+.chat-item:hover{background:rgba(255,255,255,.07);color:var(--ink)}
+.chat-item.on{background:rgba(139,92,246,.22);border-color:rgba(167,139,250,.35);color:var(--ink)}
+.chat-item .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-item .del{opacity:0;padding:4px;border-radius:8px;color:var(--muted)}
+.chat-item:hover .del,.chat-item.on .del{opacity:.8}
+.chat-item .del:hover{color:var(--danger)}
+.hint{color:var(--muted);font-size:13px;margin:6px 4px}
+.sidefoot{display:grid;gap:8px}
+.sidefoot .btn{justify-content:flex-start}
+
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;gap:12px}
+.top{border-radius:22px;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;flex-wrap:wrap}
+.top h1{margin:0;font:600 17px var(--font-d);flex:1;min-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid var(--glass-line)}
+.seg button{padding:6px 14px;border-radius:999px;font-size:13px;font-weight:500;color:var(--muted)}
+.seg button.on{background:var(--grad);color:#fff;box-shadow:0 4px 14px rgba(99,102,241,.5)}
+.iconbtn{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid var(--glass-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);transition:.18s;flex:none}
+.iconbtn:hover{background:rgba(255,255,255,.15)}
+.iconbtn.on{background:var(--grad);box-shadow:0 0 0 4px rgba(139,92,246,.25),0 0 24px rgba(139,92,246,.7)}
+.iconbtn.live{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(139,92,246,.12),0 0 30px rgba(139,92,246,.8)}}
+#menuBtn{display:none}
+.status{font-size:12.5px;color:var(--muted);padding:5px 12px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid var(--glass-line)}
+.status.hot{color:#fff;background:rgba(139,92,246,.4)}
+
+.scroll{flex:1;min-height:0;overflow:auto;scroll-behavior:smooth;padding-inline:4px}
+.thread{max-width:820px;margin-inline:auto;display:flex;flex-direction:column;gap:18px;padding-block:10px 20px}
+.msg{display:flex;gap:12px;align-items:flex-start}
+.msg.user{flex-direction:row-reverse}
+.av{width:32px;height:32px;border-radius:50%;flex:none;margin-top:2px}
+.msg.assistant .av{background:radial-gradient(circle at 30% 25%,#fff 0,rgba(255,255,255,0) 30%),conic-gradient(from 200deg,#8b5cf6,#3b82f6,#6366f1,#c084fc,#8b5cf6);box-shadow:0 0 16px rgba(139,92,246,.6)}
+.msg.user .av{display:none}
+.body{min-width:0;max-width:min(88%,680px);display:flex;flex-direction:column;gap:8px}
+.msg.user .body{align-items:flex-end}
+.bubble{padding:12px 16px;border-radius:22px;overflow-wrap:anywhere}
+.msg.user .bubble{background:linear-gradient(135deg,rgba(139,92,246,.55),rgba(59,130,246,.45));border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 26px rgba(79,70,229,.3);border-bottom-right-radius:8px;white-space:pre-wrap}
+.msg.assistant .bubble{background:var(--glass-bg);border:1px solid var(--glass-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);border-top-left-radius:8px;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.bubble p{margin:0 0 .6em}.bubble p:last-child{margin:0}
+.bubble h4{margin:.6em 0 .3em;font:600 16px var(--font-d)}
+.bubble ul,.bubble ol{margin:.3em 0 .6em;padding-left:1.3em}
+.bubble code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(0,0,0,.35);padding:1px 6px;border-radius:6px}
+.bubble pre{margin:.5em 0;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.45);border:1px solid var(--glass-line);overflow:auto}
+.bubble pre code{background:none;padding:0}
+.bubble a{color:#a5b4fc}
+.shot{display:block;max-width:240px;width:100%;border-radius:16px;border:1px solid var(--glass-line);margin-bottom:8px}
+.dots{display:inline-flex;gap:5px;padding:4px 0}
+.dots i{width:7px;height:7px;border-radius:50%;background:#c4b5fd;animation:bounce 1.1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-5px);opacity:1}}
+.extras{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;font-size:13px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.35);color:#bbf7d0}
+.chip .ic{width:16px;height:16px}
+a.chip,button.chip{cursor:pointer}
+.chip.link{background:rgba(255,255,255,.08);border-color:var(--glass-line);color:var(--ink)}
+
+.empty{max-width:640px;margin:6vh auto 0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.bigorb{width:104px;height:104px;border-radius:50%;margin-bottom:6px;
+  background:radial-gradient(circle at 30% 24%,#fff 0,rgba(255,255,255,.35) 10%,rgba(255,255,255,0) 30%),conic-gradient(from 200deg,#8b5cf6,#3b82f6,#6366f1,#c084fc,#8b5cf6);
+  box-shadow:0 0 70px rgba(139,92,246,.7),inset 0 -10px 24px rgba(0,0,0,.35),inset 0 0 22px rgba(255,255,255,.45);animation:float 6s ease-in-out infinite}
+.bigorb.listen{animation:float 6s ease-in-out infinite,pulse 1.4s infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+.empty h2{margin:0;font:700 clamp(28px,5vw,42px)/1.1 var(--font-d);letter-spacing:-.02em}
+.empty h2 b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.empty p{margin:0;color:var(--muted);max-width:46ch}
+.sugs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
+.sugs button{padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--glass-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);font-size:14px;transition:.18s}
+.sugs button:hover{background:rgba(255,255,255,.15);transform:translateY(-1px)}
+
+.dock{max-width:820px;width:100%;margin-inline:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:max(2px,env(safe-area-inset-bottom,0px))}
+.interim{align-self:center;padding:6px 14px;border-radius:999px;font-size:13px;background:rgba(0,0,0,.4);border:1px solid var(--glass-line);color:#ddd6fe;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.preview{display:flex;align-items:center;gap:10px;align-self:flex-start;padding:6px 8px 6px 6px;border-radius:18px;background:rgba(0,0,0,.35);border:1px solid var(--glass-line)}
+.preview img{width:48px;height:48px;object-fit:cover;border-radius:12px}
+.composer{border-radius:30px;display:flex;align-items:flex-end;gap:6px;padding:8px}
+.composer textarea{flex:1;min-width:0;resize:none;border:0;background:none;outline:none;padding:10px 6px;max-height:160px;line-height:1.45}
+.composer textarea::placeholder{color:#8a81ad}
+.send{background:var(--grad);border-color:rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 18px rgba(99,102,241,.5)}
+.send:hover{filter:brightness(1.12);background:var(--grad)}
+
+/* Kamera */
+.campanel{position:fixed;z-index:30;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(110px + env(safe-area-inset-bottom,0px));width:min(320px,calc(100vw - 36px));border-radius:26px;padding:10px;display:flex;flex-direction:column;gap:10px}
+.campanel video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;background:#000;display:block}
+.camrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.camrow label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);flex:1;min-width:140px}
+
+/* Drawer & Modal */
+.drawer{position:fixed;z-index:40;top:14px;bottom:14px;right:max(14px,env(safe-area-inset-right,0px));width:min(440px,calc(100vw - 28px));border-radius:28px;display:flex;flex-direction:column;overflow:hidden;animation:slide .25s ease}
+@keyframes slide{from{transform:translateX(30px);opacity:0}}
+.dhead{display:flex;align-items:center;gap:10px;padding:14px 14px 8px 18px}
+.dhead h3{margin:0;flex:1;font:600 18px var(--font-d)}
+.tabs{display:flex;gap:6px;padding:4px 14px 10px}
+.tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;border-radius:999px;color:var(--muted);font-size:13.5px;border:1px solid transparent}
+.tabs button.on{background:rgba(139,92,246,.28);border-color:rgba(167,139,250,.4);color:#fff}
+.dbody{flex:1;min-height:0;overflow:auto;padding:4px 14px 16px;display:flex;flex-direction:column;gap:12px}
+.card{padding:12px;border-radius:18px;background:rgba(0,0,0,.28);border:1px solid var(--glass-line);display:flex;flex-direction:column;gap:8px}
+.field{width:100%;padding:10px 14px;border-radius:14px;border:1px solid var(--glass-line);background:rgba(0,0,0,.35);outline:none;transition:.15s}
+.field:focus{border-color:#a78bfa;box-shadow:0 0 0 3px rgba(139,92,246,.25)}
+textarea.field{resize:vertical;min-height:70px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{min-width:0}
+.card h5{margin:0;font:600 12px var(--font-b);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.item-t{font-weight:600;overflow-wrap:anywhere}
+.item-m{font-size:13px;color:var(--muted)}
+
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(3,1,10,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sheet{width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;border-radius:30px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.sheet h3{margin:0;font:600 22px var(--font-d)}
+.group{display:grid;gap:8px}
+.group label{font-size:13px;color:var(--muted)}
+.group .sub{font-size:12px;color:#8a81ad}
+.group a{color:#a5b4fc}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid var(--glass-line)}
+.sw input{width:20px;height:20px;accent-color:#8b5cf6}
+
+.toast{position:fixed;z-index:60;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;pointer-events:none;padding:10px 18px;border-radius:999px;background:rgba(20,12,45,.92);border:1px solid var(--glass-line);box-shadow:0 12px 40px rgba(0,0,0,.5);transition:.3s;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.scrim{position:fixed;inset:0;z-index:19;background:rgba(3,1,10,.55)}
+
+@media (max-width:820px){
+  .app{grid-template-columns:minmax(0,1fr);padding:10px;padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+  .side{position:fixed;z-index:20;top:10px;bottom:10px;left:10px;width:min(310px,calc(100vw - 20px));transform:translateX(-115%);transition:.28s}
+  .side.open{transform:none}
+  #menuBtn{display:grid}
+  .chat-item .del{opacity:.7}
+  .body{max-width:94%}
+  .campanel{bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:480px){.two{grid-template-columns:1fr}.top{padding-left:12px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="m21.4 11-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2.5"/><circle cx="9" cy="12" r="2.5"/><circle cx="17" cy="18" r="2.5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 7 10-7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-9 9M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+</svg>
+
+<div class="bg" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div>
+
+<div class="app">
+  <aside class="side glass" id="side">
+    <div class="brand"><div class="logo"></div><span>Timmefy <b>AI</b></span></div>
+    <button class="btn primary" id="newChat"><svg class="ic"><use href="#i-plus"/></svg>Neuer Chat</button>
+    <div class="chatlist" id="chatList"></div>
+    <div class="sidefoot">
+      <button class="btn" id="openTools"><svg class="ic"><use href="#i-link"/></svg>Verknüpfungen</button>
+      <button class="btn" id="openSettings"><svg class="ic"><use href="#i-settings"/></svg>Einstellungen</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top glass">
+      <button class="iconbtn" id="menuBtn" aria-label="Menü"><svg class="ic"><use href="#i-menu"/></svg></button>
+      <h1 id="title">Neuer Chat</h1>
+      <span class="status" id="status" hidden></span>
+      <div class="seg" role="group" aria-label="KI-Anbieter">
+        <button id="pGroq" data-p="groq">Groq</button>
+        <button id="pGemini" data-p="gemini">Gemini</button>
+      </div>
+      <button class="iconbtn" id="wakeBtn" title="„Hey Timmefy“ aktivieren" aria-label="Hey Timmefy aktivieren"><svg class="ic"><use href="#i-mic"/></svg></button>
+    </header>
+
+    <section class="scroll" id="scroll"><div class="thread" id="thread"></div></section>
+
+    <div class="dock">
+      <div class="interim" id="interim" hidden></div>
+      <div class="preview" id="preview" hidden><img id="prevImg" alt="Angehängtes Bild"><button class="iconbtn" id="prevX" aria-label="Bild entfernen" style="width:32px;height:32px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg></button></div>
+      <div class="composer glass">
+        <button class="iconbtn" id="attach" title="Bild anhängen" aria-label="Bild anhängen"><svg class="ic"><use href="#i-clip"/></svg></button>
+        <button class="iconbtn" id="camBtn" title="Kamera" aria-label="Kamera"><svg class="ic"><use href="#i-camera"/></svg></button>
+        <textarea id="input" rows="1" placeholder="Schreib Timmefy etwas …" aria-label="Nachricht"></textarea>
+        <button class="iconbtn" id="micBtn" title="Frage per Sprache stellen" aria-label="Frage per Sprache stellen"><svg class="ic"><use href="#i-mic"/></svg></button>
+        <button class="iconbtn send" id="sendBtn" title="Senden" aria-label="Senden"><svg class="ic"><use href="#i-send"/></svg></button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<input type="file" id="file" accept="image/*" hidden>
+
+<!-- Kamera -->
+<div class="campanel glass" id="camPanel" hidden>
+  <video id="video" playsinline muted></video>
+  <div class="camrow">
+    <button class="btn primary sm" id="snap"><svg class="ic" style="width:16px;height:16px"><use href="#i-camera"/></svg>Foto senden</button>
+    <button class="iconbtn" id="flip" title="Kamera wechseln" aria-label="Kamera wechseln" style="width:34px;height:34px"><svg class="ic" style="width:16px;height:16px"><use href="#i-flip"/></svg></button>
+    <button class="iconbtn" id="camOff" title="Kamera aus" aria-label="Kamera aus" style="width:34px;height:34px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="camrow"><label><input type="checkbox" id="sendCam" style="accent-color:#8b5cf6"> Bild bei jeder Nachricht mitsenden</label></div>
+</div>
+
+<!-- Verknüpfungen -->
+<aside class="drawer glass" id="drawer" hidden>
+  <div class="dhead"><h3>Verknüpfungen</h3><button class="iconbtn" id="closeTools" aria-label="Schließen"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div class="tabs" role="tablist">
+    <button data-tab="notes" class="on"><svg class="ic" style="width:16px;height:16px"><use href="#i-note"/></svg>Notizen</button>
+    <button data-tab="cal"><svg class="ic" style="width:16px;height:16px"><use href="#i-cal"/></svg>Kalender</button>
+    <button data-tab="mail"><svg class="ic" style="width:16px;height:16px"><use href="#i-mail"/></svg>E-Mail</button>
+  </div>
+  <div class="dbody" id="dbody"></div>
+</aside>
+
+<!-- Einstellungen -->
+<div class="modal" id="settings" hidden>
+  <div class="sheet glass" role="dialog" aria-label="Einstellungen">
+    <h3>Einstellungen</h3>
+    <div class="group">
+      <label for="sGroqKey">Groq API-Key</label>
+      <input class="field" id="sGroqKey" type="password" autocomplete="off" placeholder="gsk_…">
+      <span class="sub"><a href="https://console.groq.com/keys" target="_blank" rel="noopener">Key bei Groq erstellen</a></span>
+      <div class="two">
+        <div class="group"><label for="sGroqModel">Text-Modell</label><input class="field" id="sGroqModel"></div>
+        <div class="group"><label for="sGroqVision">Bild-Modell</label><input class="field" id="sGroqVision"></div>
+      </div>
+    </div>
+    <div class="group">
+      <label for="sGeminiKey">Gemini API-Key</label>
+      <input class="field" id="sGeminiKey" type="password" autocomplete="off" placeholder="AIza…">
+      <span class="sub"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Key in Google AI Studio erstellen</a></span>
+      <div class="group"><label for="sGeminiModel">Modell</label><input class="field" id="sGeminiModel"></div>
+    </div>
+    <div class="two">
+      <div class="group"><label for="sName">Dein Name (optional)</label><input class="field" id="sName" placeholder="z. B. Timme"></div>
+      <div class="group"><label for="sLang">Sprache für Sprachsteuerung</label>
+        <select class="field" id="sLang"><option value="de-DE">Deutsch</option><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="fr-FR">Français</option><option value="es-ES">Español</option><option value="it-IT">Italiano</option></select></div>
+    </div>
+    <label class="sw"><span>Antworten immer vorlesen</span><input type="checkbox" id="sTts"></label>
+    <p class="hint" style="margin:0">Die Keys werden nur in diesem Browser (localStorage) gespeichert und direkt an Groq bzw. Google gesendet.</p>
+    <div class="row">
+      <button class="btn primary" id="saveSettings">Speichern</button>
+      <button class="btn" id="closeSettings">Abbrechen</button>
+      <span style="flex:1"></span>
+      <button class="btn sm" id="exportAll"><svg class="ic" style="width:16px;height:16px"><use href="#i-down"/></svg>Export</button>
+      <button class="btn sm danger" id="wipe">Alles löschen</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ---------- Helfer ---------- */
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+const ic = (n, s) => `<svg class="ic"${s ? ` style="width:${s}px;height:${s}px"` : ""}><use href="#i-${n}"/></svg>`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2, "0");
+const fmtLocal = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const gDate = d => `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+const fmtNice = s => { const d = new Date(s); return isNaN(d) ? s : d.toLocaleString("de-DE", {weekday:"short", day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit"}); };
+let toastT;
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 3400); }
+
+/* ---------- Zustand ---------- */
+const KEY = "timmefy.v1";
+const DEF = { provider:"groq", groqKey:"", groqModel:"llama-3.3-70b-versatile", groqVision:"meta-llama/llama-4-scout-17b-16e-instruct",
+  geminiKey:"", geminiModel:"gemini-2.5-flash-lite", lang:"de-DE", tts:false, sendCam:false, name:"" };
+let S = { chats:[], active:null, notes:[], events:[], drafts:[], settings:{} };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch {}
+S.settings = Object.assign({}, DEF, S.settings);
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch {
+    // Speicher voll: Bilder aus älteren Nachrichten entfernen
+    S.chats.forEach(c => c.messages.forEach((m, i) => { if (m.img && i < c.messages.length - 2) delete m.img; }));
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast("Speicher voll – bitte alte Chats löschen."); }
+  }
+}
+const chat = () => S.chats.find(c => c.id === S.active);
+
+/* ---------- Markdown (minimal, escaped) ---------- */
+function md(src){
+  const blocks = [];
+  const keep = h => { blocks.push(h); return `\u0000${blocks.length-1}\u0000`; };
+  let t = esc(src).replace(/```(\w*)\n?([\s\S]*?)```/g, (m, l, c) => keep(`<pre><code>${c.replace(/\n$/, "")}</code></pre>`));
+  t = t.replace(/```(\w*)\n?([\s\S]*)$/, (m, l, c) => keep(`<pre><code>${c}</code></pre>`));
+  t = t.replace(/`([^`\n]+)`/g, "<code>$1</code>")
+       .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
+       .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>")
+       .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  let out = "", list = null, m;
+  const close = () => { if (list) { out += `</${list}>`; list = null; } };
+  for (const ln of t.split("\n")) {
+    if ((m = ln.match(/^\s*[-*•]\s+(.*)/))) { if (list !== "ul") { close(); out += "<ul>"; list = "ul"; } out += `<li>${m[1]}</li>`; }
+    else if ((m = ln.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== "ol") { close(); out += "<ol>"; list = "ol"; } out += `<li>${m[1]}</li>`; }
+    else if ((m = ln.match(/^#{1,4}\s+(.*)/))) { close(); out += `<h4>${m[1]}</h4>`; }
+    else if (!ln.trim()) close();
+    else if (/^\u0000\d+\u0000$/.test(ln.trim())) { close(); out += ln.trim(); }
+    else { close(); out += `<p>${ln}</p>`; }
+  }
+  close();
+  return out.replace(/\u0000(\d+)\u0000/g, (m, i) => blocks[i]);
+}
+const stripActions = s => s.replace(/```timmefy[\s\S]*?```/g, "").replace(/```timmefy[\s\S]*$/, "").trim();
+const plainSpeech = s => stripActions(s).replace(/```[\s\S]*?```/g, " ").replace(/[*_`#>]/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\s+/g, " ").trim();
+
+/* ---------- Chat-Liste & Thread ---------- */
+function renderList(){
+  const el = $("#chatList"); el.innerHTML = "";
+  if (!S.chats.length) { el.innerHTML = '<p class="hint">Noch keine Chats. Stell Timmefy deine erste Frage.</p>'; return; }
+  [...S.chats].sort((a, b) => b.updated - a.updated).forEach(c => {
+    const d = document.createElement("div");
+    d.className = "chat-item" + (c.id === S.active ? " on" : "");
+    d.innerHTML = `<span class="t"></span><button class="del" title="Chat löschen" aria-label="Chat löschen">${ic("trash", 16)}</button>`;
+    d.querySelector(".t").textContent = c.title;
+    d.onclick = () => { if (busy) return; S.active = c.id; save(); renderAll(); closeSide(); };
+    d.querySelector(".del").onclick = e => {
+      e.stopPropagation(); if (busy) return;
+      S.chats = S.chats.filter(x => x.id !== c.id);
+      if (S.active === c.id) S.active = null;
+      save(); renderAll();
+    };
+    el.append(d);
+  });
+}
+const SUGS = ["Erkläre mir Quantencomputer in 3 Sätzen", "Plane meine Woche", "Schreib eine freundliche Absage-Mail", "Was siehst du auf dem Kamerabild?"];
+function renderThread(){
+  const th = $("#thread"); th.innerHTML = "";
+  const c = chat();
+  $("#title").textContent = c ? c.title : "Neuer Chat";
+  if (!c || !c.messages.length) {
+    const ready = S.settings[S.settings.provider + "Key"];
+    const e = document.createElement("div"); e.className = "empty";
+    e.innerHTML = `<div class="bigorb" id="bigorb"></div><h2>Hi${S.settings.name ? ", " + esc(S.settings.name) : ""}, ich bin <b>Timmefy</b></h2>
+      <p>${ready ? "Schreib mir, zeig mir etwas mit der Kamera oder sag einfach „Hey Timmefy“ – ich kümmere mich auch um Notizen, Termine und E-Mail-Entwürfe." : "Hinterlege zuerst deinen Groq- oder Gemini-API-Key, dann kann es losgehen."}</p>
+      <div class="sugs"></div>`;
+    const sg = e.querySelector(".sugs");
+    if (!ready) { const b = document.createElement("button"); b.textContent = "API-Key hinterlegen"; b.onclick = openSettings; sg.append(b); }
+    else SUGS.forEach(s => { const b = document.createElement("button"); b.textContent = s; b.onclick = () => send(s); sg.append(b); });
+    th.append(e); return;
+  }
+  c.messages.forEach(m => th.append(msgEl(m)));
+  scrollDown(true);
+}
+function msgEl(m, streaming){
+  const d = document.createElement("div"); d.className = "msg " + m.role;
+  d.innerHTML = `<div class="av"></div><div class="body"><div class="bubble"></div><div class="extras"></div></div>`;
+  fillMsg(d, m, streaming); return d;
+}
+function fillMsg(d, m, streaming){
+  const b = d.querySelector(".bubble");
+  if (m.role === "user") {
+    b.textContent = m.content;
+    if (m.img) { const i = document.createElement("img"); i.className = "shot"; i.alt = "Gesendetes Bild"; i.src = m.img; b.prepend(i); }
+  } else {
+    const txt = stripActions(m.content || "");
+    b.innerHTML = txt ? md(txt) : (streaming ? '<span class="dots"><i></i><i></i><i></i></span>' : "");
+    b.hidden = !txt && !streaming;
+  }
+  const ex = d.querySelector(".extras"); ex.innerHTML = "";
+  (m.actions || []).forEach(a => {
+    const el = document.createElement("span"); el.className = "chip";
+    el.innerHTML = ic(a.icon || "check", 16) + "<span></span>"; el.querySelector("span").textContent = a.label; ex.append(el);
+    if (a.href) { const l = document.createElement("a"); l.className = "chip link"; l.href = a.href; l.target = "_blank"; l.rel = "noopener"; l.innerHTML = ic("ext", 16) + "<span>" + esc(a.hrefLabel || "Öffnen") + "</span>"; ex.append(l); }
+  });
+}
+function scrollDown(instant){ const s = $("#scroll"); s.style.scrollBehavior = instant ? "auto" : "smooth"; s.scrollTop = s.scrollHeight; }
+function renderAll(){ renderList(); renderThread(); renderProvider(); }
+function renderProvider(){ $("#pGroq").classList.toggle("on", S.settings.provider === "groq"); $("#pGemini").classList.toggle("on", S.settings.provider === "gemini"); }
+
+/* ---------- System-Prompt & Aktionen ---------- */
+function sysPrompt(voice){
+  const F = "```", now = new Date(), st = S.settings;
+  const notes = S.notes.slice(0, 15).map(n => `- ${n.title}: ${(n.text || "").slice(0, 200)}`).join("\n") || "(keine)";
+  const ev = S.events.filter(e => new Date(e.end || e.start) >= now).sort((a, b) => new Date(a.start) - new Date(b.start)).slice(0, 15)
+    .map(e => `- ${e.title}: ${e.start}${e.end ? " bis " + e.end : ""}`).join("\n") || "(keine)";
+  return `Du bist Timmefy AI, ein freundlicher, präziser persönlicher Assistent${st.name ? " von " + st.name : ""}. Antworte in der Sprache des Nutzers (Standard: Deutsch), klar, hilfreich und ohne Floskeln.${voice ? " Die Frage kam per Sprache: Antworte in höchstens 3 kurzen Sätzen ohne Markdown, Listen oder Sonderzeichen." : ""}
+Aktuelle Zeit: ${now.toLocaleString("de-DE", {dateStyle:"full", timeStyle:"short"})} (lokal ${fmtLocal(now)}).
+Wenn der Nutzer ein Bild oder Kamerabild sendet, schau es dir genau an und nutze es für die Antwort.
+Du kannst Aktionen auslösen. Hänge dafür ans Ende deiner Antwort einen Block genau in dieser Form an:
+${F}timmefy
+{"type":"note.add","title":"Titel","text":"Inhalt"}
+${F}
+Erlaubte Typen: note.add (title, text); event.add (title, start, optional end und notes; Zeiten im Format YYYY-MM-DDTHH:mm); email.draft (to, subject, body). Pro Block ein JSON-Objekt, mehrere Blöcke sind erlaubt. Löse Aktionen nur aus, wenn der Nutzer es möchte, und bestätige sie in einem Satz. E-Mails werden nie gesendet, nur als Entwurf vorbereitet.
+Notizen des Nutzers:
+${notes}
+Kommende Termine:
+${ev}`;
+}
+function runActions(text){
+  const out = [], re = /```timmefy\s*([\s\S]*?)```/g; let m;
+  while ((m = re.exec(text))) {
+    let a; try { a = JSON.parse(m[1].trim()); } catch { continue; }
+    if (a.type === "note.add" && (a.title || a.text)) {
+      S.notes.unshift({ id: uid(), title: String(a.title || "Notiz"), text: String(a.text || ""), ts: Date.now() });
+      out.push({ icon: "note", label: "Notiz gespeichert: " + (a.title || "Notiz") });
+    } else if (a.type === "event.add" && a.title && a.start) {
+      const s = new Date(a.start); if (isNaN(s)) continue;
+      let e = a.end ? new Date(a.end) : null; if (e && isNaN(e)) e = null;
+      const ev = { id: uid(), title: String(a.title), start: fmtLocal(s), end: e ? fmtLocal(e) : "", notes: String(a.notes || "") };
+      S.events.push(ev);
+      out.push({ icon: "cal", label: `Termin angelegt: ${ev.title} (${fmtNice(ev.start)})`, href: gcalUrl(ev), hrefLabel: "In Google Kalender" });
+    } else if (a.type === "email.draft" && (a.subject || a.body)) {
+      const d = { id: uid(), to: String(a.to || ""), subject: String(a.subject || ""), body: String(a.body || ""), ts: Date.now() };
+      S.drafts.unshift(d);
+      out.push({ icon: "mail", label: "E-Mail-Entwurf: " + (d.subject || "(ohne Betreff)"), href: mailtoUrl(d), hrefLabel: "Im Mail-Programm" });
+    }
+  }
+  return out;
+}
+const gcalUrl = e => { const s = new Date(e.start), en = e.end ? new Date(e.end) : new Date(s.getTime() + 3600000);
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(e.title) + "&dates=" + gDate(s) + "/" + gDate(en) + "&details=" + encodeURIComponent(e.notes || ""); };
+const mailtoUrl = d => "mailto:" + encodeURIComponent(d.to) + "?subject=" + encodeURIComponent(d.subject) + "&body=" + encodeURIComponent(d.body);
+const gmailUrl = d => "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(d.to) + "&su=" + encodeURIComponent(d.subject) + "&body=" + encodeURIComponent(d.body);
+
+/* ---------- KI-Aufrufe ---------- */
+async function readSSE(res, onData, signal){
+  const r = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+  const onAbort = () => { try { r.cancel(); } catch {} };
+  if (signal) { if (signal.aborted) onAbort(); else signal.addEventListener("abort", onAbort, { once: true }); }
+  for (;;) {
+    if (signal?.aborted) throw new DOMException("Abgebrochen", "AbortError");
+    const { done, value } = await r.read(); if (done) break;
+    buf += dec.decode(value, { stream: true }); let i;
+    while ((i = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if (line.startsWith("data:")) { const d = line.slice(5).trim(); if (d && d !== "[DONE]") { try { onData(JSON.parse(d)); } catch {} } }
+    }
+  }
+}
+async function httpError(res){ let msg = "HTTP " + res.status; try { const j = await res.json(); msg = j.error?.message || msg; } catch {} return new Error(msg); }
+async function callGroq(hist, signal, onText, voice){
+  const st = S.settings, last = hist[hist.length - 1];
+  const msgs = [{ role: "system", content: sysPrompt(voice) }];
+  hist.forEach((m, i) => {
+    if (m.role === "user" && m.img && i === hist.length - 1) msgs.push({ role: "user", content: [{ type: "text", text: m.content }, { type: "image_url", image_url: { url: m.img } }] });
+    else msgs.push({ role: m.role, content: (m.img ? "[Bild gesendet] " : "") + m.content });
+  });
+  const res = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + st.groqKey },
+    body: JSON.stringify({ model: last.img ? st.groqVision : st.groqModel, messages: msgs, stream: true, temperature: 0.7 }) });
+  if (!res.ok) throw await httpError(res);
+  let full = ""; await readSSE(res, j => { const d = j.choices?.[0]?.delta?.content; if (d) { full += d; onText(full); } }, signal);
+  return full;
+}
+async function callGemini(hist, signal, onText, voice){
+  const st = S.settings;
+  const contents = hist.map((m, i) => {
+    const parts = [{ text: m.content }];
+    if (m.img && i === hist.length - 1) parts.push({ inline_data: { mime_type: "image/jpeg", data: m.img.split(",")[1] } });
+    else if (m.img) parts[0].text = "[Bild gesendet] " + m.content;
+    return { role: m.role === "assistant" ? "model" : "user", parts };
+  });
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(st.geminiModel)}:streamGenerateContent?alt=sse`, { method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": st.geminiKey },
+    body: JSON.stringify({ systemInstruction: { parts: [{ text: sysPrompt(voice) }] }, contents }) });
+  if (!res.ok) throw await httpError(res);
+  let full = ""; await readSSE(res, j => { (j.candidates?.[0]?.content?.parts || []).forEach(p => { if (p.text) { full += p.text; onText(full); } }); }, signal);
+  return full;
+}
+
+/* ---------- Senden ---------- */
+let busy = false, abortC = null, pendingImg = null;
+function setBusy(b){
+  busy = b;
+  $("#sendBtn").innerHTML = b ? ic("stop") : ic("send");
+  $("#sendBtn").title = b ? "Stoppen" : "Senden";
+  $("#bigorb")?.classList.toggle("listen", b);
+}
+async function send(text, opt = {}){
+  if (busy) return;
+  text = (text || "").trim();
+  const st = S.settings;
+  if (!text && !pendingImg) return;
+  if (!st[st.provider + "Key"]) { toast(`Bitte zuerst den ${st.provider === "groq" ? "Groq" : "Gemini"}-API-Key hinterlegen.`); openSettings(); return; }
+  let c = chat();
+  if (!c) { c = { id: uid(), title: "Neuer Chat", created: Date.now(), updated: Date.now(), messages: [] }; S.chats.push(c); S.active = c.id; }
+  let img = pendingImg; clearPending();
+  if (!img && st.sendCam && camStream) img = grabFrame();
+  const um = { role: "user", content: text || "Was siehst du auf diesem Bild?" };
+  if (img) um.img = img;
+  c.messages.push(um);
+  if (c.title === "Neuer Chat") c.title = um.content.slice(0, 44);
+  const bot = { role: "assistant", content: "" }; c.messages.push(bot); c.updated = Date.now();
+  save(); renderList(); renderThread();
+  const th = $("#thread"), el = th.lastElementChild; fillMsg(el, bot, true); scrollDown();
+  $("#input").value = ""; autosize();
+  setBusy(true); abortC = new AbortController();
+  if (opt.voice) pauseRec();
+  const hist = c.messages.slice(0, -1).slice(-30);
+  try {
+    const fn = st.provider === "groq" ? callGroq : callGemini;
+    const full = await fn(hist, abortC.signal, t => { bot.content = t; fillMsg(el, bot, true); scrollDown(); }, !!opt.voice);
+    bot.content = full;
+  } catch (e) {
+    if (e.name === "AbortError") { bot.content = bot.content || "(abgebrochen)"; }
+    else { bot.content = (bot.content ? bot.content + "\n\n" : "") + "**Fehler:** " + e.message; }
+  }
+  const actions = runActions(bot.content);
+  if (actions.length) bot.actions = actions;
+  bot.content = stripActions(bot.content) || (actions.length ? "Erledigt." : "");
+  c.updated = Date.now(); save(); fillMsg(el, bot, false); renderList(); refreshTools();
+  setBusy(false); abortC = null; scrollDown();
+  if (opt.voice || st.tts) speak(plainSpeech(bot.content)); else resumeRec();
+}
+
+/* ---------- Sprachausgabe ---------- */
+let speaking = false;
+function speak(text){
+  return new Promise(res => {
+    if (!text || !("speechSynthesis" in window)) { resumeRec(); return res(); }
+    pauseRec(); speechSynthesis.cancel(); speaking = true;
+    const parts = text.match(/[^.!?\n]+[.!?]*/g) || [text];
+    const chunks = []; let cur = "";
+    parts.forEach(p => { if ((cur + p).length > 180) { if (cur) chunks.push(cur); cur = p; } else cur += p; });
+    if (cur) chunks.push(cur);
+    const lang = S.settings.lang, voices = speechSynthesis.getVoices();
+    const v = voices.find(x => x.lang === lang) || voices.find(x => x.lang.startsWith(lang.slice(0, 2)));
+    const done = () => { if (!speaking) return; speaking = false; resumeRec(); res(); };
+    chunks.forEach((c, i) => {
+      const u = new SpeechSynthesisUtterance(c.trim()); u.lang = lang; if (v) u.voice = v; u.rate = 1.03;
+      if (i === chunks.length - 1) { u.onend = done; u.onerror = done; }
+      speechSynthesis.speak(u);
+    });
+  });
+}
+function stopSpeak(){ if ("speechSynthesis" in window) { speaking = false; speechSynthesis.cancel(); resumeRec(); } }
+
+/* ---------- Spracherkennung & Wake-Word ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, wantListen = false, paused = false, mode = "off", askTimer = null, wakeOn = false;
+const WAKE = /(?:\b(?:hey|hallo|hi|hej|ok|okay)\b[\s,]*)?\b(?:timmefy|timefy|timmify|timify|timmi\s?fy|timmi\s?fai|timi\s?fy|tim\s?fy|tim\s?fai|timmy\s?(?:fi|fy|fai)|timme\s?fy)\b[\s,.:!?]*/i;
+function setMode(m){
+  mode = m;
+  const w = $("#wakeBtn"), mic = $("#micBtn"), s = $("#status");
+  w.classList.toggle("on", wakeOn); w.classList.toggle("live", wakeOn && m === "wake");
+  mic.classList.toggle("on", m === "ask"); mic.classList.toggle("live", m === "ask");
+  s.hidden = m === "off"; s.classList.toggle("hot", m === "ask");
+  s.textContent = m === "ask" ? "Ich höre zu …" : m === "wake" ? "Sag „Hey Timmefy“" : "";
+  $("#bigorb")?.classList.toggle("listen", m === "ask");
+  if (m === "off") $("#interim").hidden = true;
+}
+function startRec(){
+  if (!SR) { toast("Dieser Browser unterstützt keine Spracherkennung. Nutze Chrome, Edge oder Safari."); wantListen = false; wakeOn = false; setMode("off"); return false; }
+  if (rec) return true;
+  rec = new SR(); rec.lang = S.settings.lang; rec.continuous = true; rec.interimResults = true;
+  rec.onresult = e => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const r = e.results[i], tr = r[0].transcript;
+      if (r.isFinal) onFinal(tr); else interim += tr;
+    }
+    const ib = $("#interim"); ib.hidden = !interim || mode === "off"; ib.textContent = interim;
+  };
+  rec.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { wantListen = false; wakeOn = false; setMode("off"); toast("Mikrofon-Zugriff wurde verweigert."); } };
+  rec.onend = () => { rec = null; if (wantListen && !paused) setTimeout(startRec, 250); };
+  try { rec.start(); } catch {}
+  return true;
+}
+function stopRec(){ wantListen = false; clearTimeout(askTimer); const r = rec; rec = null; if (r) { try { r.abort(); } catch {} } }
+function pauseRec(){ paused = true; const r = rec; rec = null; if (r) { try { r.abort(); } catch {} } }
+function resumeRec(){ paused = false; if (wantListen && !rec) setTimeout(startRec, 200); }
+function enterAsk(){
+  setMode("ask"); clearTimeout(askTimer);
+  askTimer = setTimeout(() => { if (mode === "ask") { setMode(wakeOn ? "wake" : "off"); if (!wakeOn) stopRec(); } }, 9000);
+}
+function onFinal(tr){
+  const t = tr.trim(); if (!t || busy) return;
+  $("#interim").hidden = true;
+  if (mode === "ask") { clearTimeout(askTimer); voiceSend(t); return; }
+  if (mode === "wake") {
+    const m = t.match(WAKE); if (!m) return;
+    const rest = t.slice(m.index + m[0].length).trim();
+    if (rest.length > 2) voiceSend(rest); else enterAsk();
+  }
+}
+function voiceSend(text){ setMode(wakeOn ? "wake" : "off"); if (!wakeOn) stopRec(); send(text, { voice: true }); }
+function toggleWake(){
+  if (wakeOn) { wakeOn = false; stopRec(); setMode("off"); toast("„Hey Timmefy“ ist aus."); return; }
+  wakeOn = true; wantListen = true; paused = false;
+  if (startRec()) { setMode("wake"); toast("„Hey Timmefy“ ist aktiv – lass diesen Tab geöffnet."); }
+}
+function toggleMic(){
+  if (mode === "ask") { setMode(wakeOn ? "wake" : "off"); if (!wakeOn) stopRec(); return; }
+  wantListen = true; paused = false; if (startRec()) enterAsk();
+}
+
+/* ---------- Kamera & Bilder ---------- */
+let camStream = null, facing = "user";
+async function camStart(){
+  if (!navigator.mediaDevices?.getUserMedia) { toast("Kamera wird hier nicht unterstützt – nutze das Büroklammer-Symbol."); return; }
+  try {
+    camStop(true);
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    const v = $("#video"); v.srcObject = camStream; await v.play();
+    $("#camPanel").hidden = false; $("#camBtn").classList.add("on"); $("#sendCam").checked = !!S.settings.sendCam;
+  } catch (e) { camStream = null; toast("Kamera nicht verfügbar: " + (e.name === "NotAllowedError" ? "Zugriff verweigert." : e.message)); }
+}
+function camStop(keepPanel){
+  if (camStream) camStream.getTracks().forEach(t => t.stop());
+  camStream = null; $("#video").srcObject = null;
+  if (!keepPanel) { $("#camPanel").hidden = true; $("#camBtn").classList.remove("on"); }
+}
+function drawScaled(src, w, h, max = 768){
+  const k = Math.min(1, max / Math.max(w, h)), c = document.createElement("canvas");
+  c.width = Math.round(w * k); c.height = Math.round(h * k);
+  c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.72);
+}
+function grabFrame(){ const v = $("#video"); return v.videoWidth ? drawScaled(v, v.videoWidth, v.videoHeight) : null; }
+function setPending(url){ pendingImg = url; $("#prevImg").src = url; $("#preview").hidden = false; }
+function clearPending(){ pendingImg = null; $("#preview").hidden = true; $("#prevImg").removeAttribute("src"); }
+function loadFile(f){
+  if (!f || !f.type.startsWith("image/")) return;
+  const fr = new FileReader();
+  fr.onload = () => { const im = new Image(); im.onload = () => setPending(drawScaled(im, im.naturalWidth, im.naturalHeight)); im.src = fr.result; };
+  fr.readAsDataURL(f);
+}
+
+/* ---------- Verknüpfungen (Notizen, Kalender, E-Mail) ---------- */
+let tab = "notes";
+function download(name, data, type){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+function refreshTools(){ if (!$("#drawer").hidden) renderTab(); }
+function renderTab(){
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  ({ notes: renderNotes, cal: renderCal, mail: renderMail })[tab]();
+}
+function card(html){ const d = document.createElement("div"); d.className = "card"; d.innerHTML = html; return d; }
+function renderNotes(){
+  const b = $("#dbody"); b.innerHTML = "";
+  const f = card(`<h5>Neue Notiz</h5><input class="field" id="nTitle" placeholder="Titel"><textarea class="field" id="nText" placeholder="Inhalt …"></textarea>
+    <div class="row"><button class="btn primary sm" id="nAdd">Speichern</button><span style="flex:1"></span><button class="btn sm" id="nExp">${ic("down", 16)}Markdown-Export</button></div>`);
+  b.append(f);
+  f.querySelector("#nAdd").onclick = () => {
+    const t = f.querySelector("#nTitle").value.trim(), x = f.querySelector("#nText").value.trim(); if (!t && !x) return;
+    S.notes.unshift({ id: uid(), title: t || "Notiz", text: x, ts: Date.now() }); save(); renderNotes();
+  };
+  f.querySelector("#nExp").onclick = () => download("timmefy-notizen.md", S.notes.map(n => `# ${n.title}\n\n${n.text}\n`).join("\n---\n\n") || "(leer)", "text/markdown");
+  if (!S.notes.length) b.append(Object.assign(document.createElement("p"), { className: "hint", textContent: "Noch keine Notizen. Sag Timmefy z. B.: „Merk dir die Einkaufsliste: Milch, Brot.“" }));
+  S.notes.forEach(n => {
+    const c = card(`<input class="field" aria-label="Titel"><textarea class="field" aria-label="Inhalt"></textarea>
+      <div class="row"><button class="btn sm" data-a="ask">Mit Timmefy besprechen</button><span style="flex:1"></span><button class="btn sm danger" data-a="del">${ic("trash", 16)}</button></div>`);
+    const [ti, tx] = c.querySelectorAll(".field"); ti.value = n.title; tx.value = n.text;
+    ti.onchange = () => { n.title = ti.value; save(); }; tx.onchange = () => { n.text = tx.value; save(); };
+    c.querySelector('[data-a="del"]').onclick = () => { S.notes = S.notes.filter(x => x.id !== n.id); save(); renderNotes(); };
+    c.querySelector('[data-a="ask"]').onclick = () => { $("#input").value = `Hilf mir bei dieser Notiz „${n.title}“:\n${n.text}`; autosize(); closeTools(); $("#input").focus(); };
+    b.append(c);
+  });
+}
+function icsParse(txt){
+  const out = [], lines = txt.replace(/\r?\n[ \t]/g, "").split(/\r?\n/); let cur = null;
+  const pd = v => { const m = v.match(/(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?)?(Z)?/); if (!m) return null;
+    const d = m[7] ? new Date(Date.UTC(+m[1], m[2]-1, +m[3], +m[4]||0, +m[5]||0, +m[6]||0)) : new Date(+m[1], m[2]-1, +m[3], +m[4]||0, +m[5]||0, +m[6]||0); return fmtLocal(d); };
+  lines.forEach(l => {
+    if (l === "BEGIN:VEVENT") cur = {}; else if (l === "END:VEVENT") { if (cur?.title && cur.start) out.push({ id: uid(), end: "", notes: "", ...cur }); cur = null; }
+    else if (cur) { const i = l.indexOf(":"); if (i < 0) return; const k = l.slice(0, i).split(";")[0], v = l.slice(i + 1);
+      if (k === "SUMMARY") cur.title = v.replace(/\\,/g, ","); else if (k === "DTSTART") cur.start = pd(v); else if (k === "DTEND") cur.end = pd(v); else if (k === "DESCRIPTION") cur.notes = v.replace(/\\n/g, "\n").replace(/\\,/g, ","); }
+  });
+  return out;
+}
+function icsBuild(){
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Timmefy AI//DE"];
+  S.events.forEach(e => { const s = new Date(e.start), en = e.end ? new Date(e.end) : new Date(s.getTime() + 3600000);
+    L.push("BEGIN:VEVENT", "UID:" + e.id + "@timmefy", "DTSTAMP:" + gDate(new Date()), "DTSTART:" + gDate(s), "DTEND:" + gDate(en),
+      "SUMMARY:" + e.title.replace(/[,;]/g, m => "\\" + m), "DESCRIPTION:" + (e.notes || "").replace(/\n/g, "\\n"), "END:VEVENT"); });
+  L.push("END:VCALENDAR"); return L.join("\r\n");
+}
+function renderCal(){
+  const b = $("#dbody"); b.innerHTML = "";
+  const nowS = new Date(Date.now() + 3600000); nowS.setMinutes(0);
+  const f = card(`<h5>Neuer Termin</h5><input class="field" id="eTitle" placeholder="Titel"><div class="two"><div><label class="item-m" for="eStart">Beginn</label><input class="field" type="datetime-local" id="eStart"></div><div><label class="item-m" for="eEnd">Ende (optional)</label><input class="field" type="datetime-local" id="eEnd"></div></div>
+    <div class="row"><button class="btn primary sm" id="eAdd">Hinzufügen</button><span style="flex:1"></span><button class="btn sm" id="eImp">.ics importieren</button><button class="btn sm" id="eExp">${ic("down", 16)}.ics</button></div><input type="file" id="eFile" accept=".ics,text/calendar" hidden>`);
+  f.querySelector("#eStart").value = fmtLocal(nowS); b.append(f);
+  f.querySelector("#eAdd").onclick = () => {
+    const t = f.querySelector("#eTitle").value.trim(), s = f.querySelector("#eStart").value, e = f.querySelector("#eEnd").value;
+    if (!t || !s) { toast("Titel und Beginn werden benötigt."); return; }
+    S.events.push({ id: uid(), title: t, start: s, end: e, notes: "" }); save(); renderCal();
+  };
+  f.querySelector("#eExp").onclick = () => S.events.length ? download("timmefy-kalender.ics", icsBuild(), "text/calendar") : toast("Noch keine Termine.");
+  f.querySelector("#eImp").onclick = () => f.querySelector("#eFile").click();
+  f.querySelector("#eFile").onchange = ev => { const file = ev.target.files[0]; if (!file) return; file.text().then(t => { const n = icsParse(t); S.events.push(...n); save(); renderCal(); toast(n.length + " Termine importiert."); }); };
+  const list = [...S.events].sort((a, b) => new Date(a.start) - new Date(b.start));
+  if (!list.length) b.append(Object.assign(document.createElement("p"), { className: "hint", textContent: "Keine Termine. Sag z. B.: „Trag morgen um 15 Uhr Zahnarzt ein.“ Importiere .ics aus Google, Apple oder Outlook." }));
+  list.forEach(e => {
+    const c = card(`<div class="item-t"></div><div class="item-m"></div><div class="row"><a class="btn sm" target="_blank" rel="noopener">${ic("ext", 16)}Google Kalender</a><span style="flex:1"></span><button class="btn sm danger" aria-label="Löschen">${ic("trash", 16)}</button></div>`);
+    c.querySelector(".item-t").textContent = e.title;
+    c.querySelector(".item-m").textContent = fmtNice(e.start) + (e.end ? " – " + fmtNice(e.end) : "");
+    c.querySelector("a").href = gcalUrl(e);
+    c.querySelector("button").onclick = () => { S.events = S.events.filter(x => x.id !== e.id); save(); renderCal(); };
+    b.append(c);
+  });
+}
+function renderMail(){
+  const b = $("#dbody"); b.innerHTML = "";
+  const f = card(`<h5>E-Mail vorbereiten</h5><input class="field" id="mTo" placeholder="An (E-Mail-Adresse)" type="email"><input class="field" id="mSub" placeholder="Betreff"><textarea class="field" id="mBody" placeholder="Text …" style="min-height:110px"></textarea>
+    <div class="row"><button class="btn primary sm" id="mOpen">${ic("mail", 16)}Mail-Programm</button><button class="btn sm" id="mGm">${ic("ext", 16)}Gmail</button><button class="btn sm" id="mSave">Entwurf merken</button></div>
+    <div class="row"><button class="btn sm" id="mAI">Von Timmefy formulieren lassen</button></div>
+    <p class="hint" style="margin:0">Mails werden nie automatisch gesendet – du prüfst und sendest selbst.</p>`);
+  b.append(f);
+  const get = () => ({ to: f.querySelector("#mTo").value.trim(), subject: f.querySelector("#mSub").value.trim(), body: f.querySelector("#mBody").value });
+  f.querySelector("#mOpen").onclick = () => { location.href = mailtoUrl(get()); };
+  f.querySelector("#mGm").onclick = () => window.open(gmailUrl(get()), "_blank", "noopener");
+  f.querySelector("#mSave").onclick = () => { const d = get(); if (!d.subject && !d.body) return; S.drafts.unshift({ id: uid(), ts: Date.now(), ...d }); save(); renderMail(); };
+  f.querySelector("#mAI").onclick = () => { const d = get(); $("#input").value = `Schreib einen E-Mail-Entwurf${d.to ? " an " + d.to : ""}${d.subject ? " zum Thema „" + d.subject + "“" : ""}.${d.body ? " Meine Stichpunkte: " + d.body : ""}`; autosize(); closeTools(); $("#input").focus(); };
+  if (!S.drafts.length) b.append(Object.assign(document.createElement("p"), { className: "hint", textContent: "Keine Entwürfe. Sag z. B.: „Schreib eine Mail an Anna und sag den Termin ab.“" }));
+  S.drafts.forEach(d => {
+    const c = card(`<div class="item-t"></div><div class="item-m"></div><div class="row"><a class="btn sm">${ic("mail", 16)}Mail</a><a class="btn sm" target="_blank" rel="noopener">${ic("ext", 16)}Gmail</a><button class="btn sm" data-a="edit">Bearbeiten</button><span style="flex:1"></span><button class="btn sm danger" data-a="del" aria-label="Löschen">${ic("trash", 16)}</button></div>`);
+    c.querySelector(".item-t").textContent = d.subject || "(ohne Betreff)";
+    c.querySelector(".item-m").textContent = (d.to ? "An: " + d.to + " · " : "") + d.body.slice(0, 110);
+    const [a1, a2] = c.querySelectorAll("a"); a1.href = mailtoUrl(d); a2.href = gmailUrl(d);
+    c.querySelector('[data-a="del"]').onclick = () => { S.drafts = S.drafts.filter(x => x.id !== d.id); save(); renderMail(); };
+    c.querySelector('[data-a="edit"]').onclick = () => { f.querySelector("#mTo").value = d.to; f.querySelector("#mSub").value = d.subject; f.querySelector("#mBody").value = d.body; S.drafts = S.drafts.filter(x => x.id !== d.id); save(); f.scrollIntoView(); };
+    b.append(c);
+  });
+}
+function openTools(){ $("#drawer").hidden = false; renderTab(); closeSide(); }
+function closeTools(){ $("#drawer").hidden = true; }
+
+/* ---------- Einstellungen ---------- */
+const SF = { sGroqKey: "groqKey", sGroqModel: "groqModel", sGroqVision: "groqVision", sGeminiKey: "geminiKey", sGeminiModel: "geminiModel", sName: "name", sLang: "lang" };
+function openSettings(){
+  Object.entries(SF).forEach(([id, k]) => $("#" + id).value = S.settings[k]);
+  $("#sTts").checked = S.settings.tts; $("#settings").hidden = false; closeSide();
+}
+function saveSettings(){
+  Object.entries(SF).forEach(([id, k]) => { const v = $("#" + id).value.trim(); S.settings[k] = v || (k.endsWith("Key") || k === "name" ? "" : DEF[k]); });
+  S.settings.tts = $("#sTts").checked; save(); $("#settings").hidden = true; renderAll(); toast("Gespeichert.");
+  if (rec) { stopRec(); if (wakeOn) { wantListen = true; startRec(); } }
+}
+
+/* ---------- UI-Verdrahtung ---------- */
+function autosize(){ const t = $("#input"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 160) + "px"; }
+function openSide(){ $("#side").classList.add("open"); if (!$(".scrim")) { const s = document.createElement("div"); s.className = "scrim"; s.onclick = closeSide; document.body.append(s); } }
+function closeSide(){ $("#side").classList.remove("open"); document.querySelector(".scrim")?.remove(); }
+$("#menuBtn").onclick = openSide;
+$("#newChat").onclick = () => { if (busy) return; S.active = null; save(); renderAll(); closeSide(); $("#input").focus(); };
+$("#openTools").onclick = openTools; $("#closeTools").onclick = closeTools;
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { tab = b.dataset.tab; renderTab(); });
+$("#openSettings").onclick = openSettings; $("#closeSettings").onclick = () => $("#settings").hidden = true;
+$("#saveSettings").onclick = saveSettings;
+$("#settings").addEventListener("click", e => { if (e.target.id === "settings") $("#settings").hidden = true; });
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => { S.settings.provider = b.dataset.p; save(); renderProvider(); renderThread(); });
+$("#wakeBtn").onclick = toggleWake; $("#micBtn").onclick = toggleMic;
+$("#sendBtn").onclick = () => { if (busy) { abortC?.abort(); stopSpeak(); } else send($("#input").value); };
+$("#input").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send($("#input").value); } });
+$("#input").addEventListener("input", autosize);
+$("#input").addEventListener("paste", e => { const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith("image/")); if (f) { e.preventDefault(); loadFile(f); } });
+$("#attach").onclick = () => $("#file").click();
+$("#file").onchange = e => { loadFile(e.target.files[0]); e.target.value = ""; };
+$("#prevX").onclick = clearPending;
+$("#camBtn").onclick = () => camStream ? camStop() : camStart();
+$("#camOff").onclick = () => camStop();
+$("#flip").onclick = () => { facing = facing === "user" ? "environment" : "user"; camStart(); };
+$("#snap").onclick = () => { const f = grabFrame(); if (!f) return toast("Kein Kamerabild verfügbar."); setPending(f); $("#input").focus(); toast("Foto angehängt – stell deine Frage dazu."); };
+$("#sendCam").onchange = e => { S.settings.sendCam = e.target.checked; save(); };
+$("#exportAll").onclick = () => { const copy = JSON.parse(JSON.stringify(S)); copy.settings.groqKey = copy.settings.geminiKey = ""; download("timmefy-export.json", JSON.stringify(copy, null, 2), "application/json"); };
+$("#wipe").onclick = () => { if (confirm("Wirklich alle Chats, Notizen, Termine und Keys von diesem Browser löschen?")) { localStorage.removeItem(KEY); location.reload(); } };
+document.addEventListener("keydown", e => { if (e.key === "Escape") { $("#settings").hidden = true; closeTools(); closeSide(); } });
+if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {};
+window.addEventListener("beforeunload", () => { camStop(); stopRec(); });
+
+if (!S.active || !chat()) S.active = null;
+renderAll(); autosize();
+</script>
+</body>
+</html>
