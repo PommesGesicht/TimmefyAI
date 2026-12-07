@@ -1,0 +1,2031 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05030c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Timmefy AI – Dein persönlicher Workspace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: Glas-Sidebar links, zentrierter Chat, schwebende Glas-Dock unten, breiter Workspace-Drawer rechts */
+:root{
+  --bg:#05030c;
+  --ink:#f4f1ff;
+  --muted:#a59cc8;
+  --violet:#8b5cf6;
+  --blue:#3b82f6;
+  --indigo:#6366f1;
+  --danger:#fb7185;
+  --ok:#4ade80;
+  --warn:#fbbf24;
+  --grad:linear-gradient(135deg,#8b5cf6 0%,#6366f1 50%,#3b82f6 100%);
+  --glass-bg:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.035));
+  --glass-line:rgba(255,255,255,.14);
+  --font-d:"Space Grotesk","Inter",system-ui,sans-serif;
+  --font-b:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--font-b);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Hintergrund */
+.bg{position:fixed;inset:0;overflow:hidden;z-index:0;background:radial-gradient(120% 90% at 50% 0%,#120a2b 0%,#05030c 60%)}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;animation:drift 22s ease-in-out infinite alternate}
+.o1{width:52vmax;height:52vmax;background:#7c3aed;left:-14vmax;top:-18vmax}
+.o2{width:46vmax;height:46vmax;background:#2563eb;right:-16vmax;top:18vh;animation-duration:28s;animation-delay:-6s}
+.o3{width:38vmax;height:38vmax;background:#4c1d95;left:28vw;bottom:-22vmax;animation-duration:32s;animation-delay:-12s}
+@keyframes drift{to{transform:translate3d(6vmax,4vmax,0) scale(1.12)}}
+
+/* Liquid Glass */
+.glass{position:relative;background:var(--glass-bg);border:1px solid var(--glass-line);
+  -webkit-backdrop-filter:blur(26px) saturate(185%);backdrop-filter:blur(26px) saturate(185%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.06),inset 0 0 28px rgba(255,255,255,.035),0 14px 44px rgba(0,0,0,.45)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(120% 70% at 12% -10%,rgba(255,255,255,.22),transparent 55%),linear-gradient(115deg,transparent 60%,rgba(139,92,246,.10))}
+.glass>*{position:relative}
+
+/* Grundlayout */
+.app{position:relative;z-index:1;display:grid;grid-template-columns:292px minmax(0,1fr);gap:14px;height:100dvh;
+  padding-block:14px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+.side{border-radius:28px;display:flex;flex-direction:column;gap:12px;padding:16px;min-height:0}
+.brand{display:flex;align-items:center;gap:12px;font:600 21px var(--font-d);letter-spacing:-.01em}
+.brand b{font-weight:700;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{width:34px;height:34px;border-radius:50%;flex:none;
+  background:radial-gradient(circle at 30% 25%,#fff 0,rgba(255,255,255,.0) 28%),conic-gradient(from 200deg,#8b5cf6,#3b82f6,#6366f1,#c084fc,#8b5cf6);
+  box-shadow:0 0 22px rgba(139,92,246,.7),inset 0 0 10px rgba(255,255,255,.4)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:999px;font-weight:500;
+  background:rgba(255,255,255,.07);border:1px solid var(--glass-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);transition:.18s}
+.btn:hover{background:rgba(255,255,255,.13)}
+.btn.primary{background:var(--grad);border-color:rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 24px rgba(99,102,241,.45)}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn.xs{padding:4px 9px;font-size:12px}
+.btn.danger{color:var(--danger)}
+.chatlist{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:4px;margin-inline:-6px;padding-inline:6px}
+.chat-item{display:flex;align-items:center;gap:6px;padding:10px 12px;border-radius:16px;cursor:pointer;color:var(--muted);border:1px solid transparent;transition:.15s}
+.chat-item:hover{background:rgba(255,255,255,.07);color:var(--ink)}
+.chat-item.on{background:rgba(139,92,246,.22);border-color:rgba(167,139,250,.35);color:var(--ink)}
+.chat-item .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-item .del{opacity:0;padding:4px;border-radius:8px;color:var(--muted)}
+.chat-item:hover .del,.chat-item.on .del{opacity:.8}
+.chat-item .del:hover{color:var(--danger)}
+.hint{color:var(--muted);font-size:13px;margin:6px 4px}
+.sidefoot{display:grid;gap:8px}
+.sidefoot .btn{justify-content:space-between}
+.badge{padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:rgba(139,92,246,.3);border:1px solid rgba(167,139,250,.4);color:#e9d5ff}
+
+/* Quick-Widget in Sidebar */
+.mini-dash{padding:11px 12px;border-radius:18px;background:rgba(0,0,0,.28);border:1px solid var(--glass-line);display:grid;gap:6px;font-size:12.5px}
+.mini-dash-row{display:flex;align-items:center;justify-content:space-between;color:var(--muted);cursor:pointer;padding:2px 0}
+.mini-dash-row:hover{color:var(--ink)}
+.mini-dash-row b{color:var(--ink);font-weight:600}
+
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;gap:12px}
+.top{border-radius:22px;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;flex-wrap:wrap}
+.top h1{margin:0;font:600 17px var(--font-d);flex:1;min-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid var(--glass-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);transition:.18s;flex:none}
+.iconbtn:hover{background:rgba(255,255,255,.15)}
+.iconbtn.on{background:var(--grad);box-shadow:0 0 0 4px rgba(139,92,246,.25),0 0 24px rgba(139,92,246,.7)}
+.iconbtn.live{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(139,92,246,.12),0 0 30px rgba(139,92,246,.8)}}
+#menuBtn{display:none}
+.status{font-size:12.5px;color:var(--muted);padding:5px 12px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid var(--glass-line);cursor:pointer}
+.status.hot{color:#fff;background:rgba(139,92,246,.4)}
+.timer-pill{font-size:12.5px;font-weight:600;color:#fde68a;padding:6px 12px;border-radius:999px;background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.4);display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+
+.scroll{flex:1;min-height:0;overflow:auto;scroll-behavior:smooth;padding-inline:4px}
+.thread{max-width:820px;margin-inline:auto;display:flex;flex-direction:column;gap:18px;padding-block:10px 20px}
+.msg{display:flex;gap:12px;align-items:flex-start}
+.msg.user{flex-direction:row-reverse}
+.av{width:32px;height:32px;border-radius:50%;flex:none;margin-top:2px}
+.msg.assistant .av{background:radial-gradient(circle at 30% 25%,#fff 0,rgba(255,255,255,0) 30%),conic-gradient(from 200deg,#8b5cf6,#3b82f6,#6366f1,#c084fc,#8b5cf6);box-shadow:0 0 16px rgba(139,92,246,.6)}
+.msg.user .av{display:none}
+.body{min-width:0;max-width:min(88%,680px);display:flex;flex-direction:column;gap:8px}
+.msg.user .body{align-items:flex-end}
+.bubble{padding:12px 16px;border-radius:22px;overflow-wrap:anywhere}
+.msg.user .bubble{background:linear-gradient(135deg,rgba(139,92,246,.55),rgba(59,130,246,.45));border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 26px rgba(79,70,229,.3);border-bottom-right-radius:8px;white-space:pre-wrap}
+.msg.assistant .bubble{background:var(--glass-bg);border:1px solid var(--glass-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);border-top-left-radius:8px;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.bubble p{margin:0 0 .6em}.bubble p:last-child{margin:0}
+.bubble h4{margin:.6em 0 .3em;font:600 16px var(--font-d)}
+.bubble ul,.bubble ol{margin:.3em 0 .6em;padding-left:1.3em}
+.bubble code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(0,0,0,.35);padding:1px 6px;border-radius:6px}
+.bubble pre{margin:.5em 0;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.45);border:1px solid var(--glass-line);overflow:auto}
+.bubble pre code{background:none;padding:0}
+
+/* Code-Boxen (Kopieren / Download / Vorschau) */
+.codebox{margin:.6em 0;border-radius:16px;overflow:hidden;background:rgba(0,0,0,.5);border:1px solid var(--glass-line)}
+.cb-head{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 14px;background:rgba(255,255,255,.07);border-bottom:1px solid var(--glass-line);font-size:12.5px}
+.cb-name{font-weight:600;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cb-lang{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em;flex:none}
+.cb-act{margin-left:auto;display:flex;gap:6px;flex:none}
+.cb-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12px;background:rgba(255,255,255,.09);border:1px solid var(--glass-line);color:var(--ink);transition:.15s;white-space:nowrap}
+.cb-btn:hover{background:rgba(255,255,255,.18)}
+.cb-btn .ic{width:14px;height:14px}
+.cb-btn.pri{background:var(--grad);border-color:rgba(255,255,255,.28);box-shadow:0 6px 18px rgba(99,102,241,.4)}
+.cb-btn.pri:hover{filter:brightness(1.1)}
+.codebox[data-open] .cb-act{display:none}
+.bubble .codebox pre{margin:0;border:0;border-radius:0;background:transparent;max-height:460px}
+.filebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:.7em;padding:10px 12px;border-radius:16px;background:rgba(139,92,246,.14);border:1px solid rgba(167,139,250,.3)}
+.filebar .fb-t{flex:1 1 160px;min-width:0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.pv{position:fixed;inset:0;z-index:55;display:grid;place-items:center;padding:12px;background:rgba(3,1,10,.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pv-card{width:min(1200px,100%);height:min(900px,calc(100dvh - 24px));border-radius:26px;display:flex;flex-direction:column;overflow:hidden}
+.pv-bar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--glass-line);flex-wrap:wrap}
+.pv-title{font:600 15px var(--font-d);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:32%}
+.pv-bar .sp{flex:1}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid var(--glass-line)}
+.seg button{padding:5px 12px;border-radius:999px;font-size:12.5px;color:var(--muted)}
+.seg button.on{background:rgba(139,92,246,.45);color:#fff}
+.pv-body{flex:1;min-height:0;display:flex;justify-content:center;background:rgba(0,0,0,.25)}
+.pv-frame{border:0;width:100%;height:100%;background:#fff}
+.pv-body.mob .pv-frame{width:390px;max-width:100%;border-left:1px solid var(--glass-line);border-right:1px solid var(--glass-line)}
+
+.genimg{display:block;max-width:min(100%,420px);margin-top:8px;border-radius:16px;border:1px solid var(--glass-line)}
+.proj{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
+.proj-h{display:flex;align-items:center;gap:4px;padding:8px 10px;border-radius:14px;cursor:pointer;font-weight:500;background:rgba(255,255,255,.06);border:1px solid var(--glass-line)}
+.proj-h .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.proj-h button{padding:2px 7px;border-radius:8px;color:var(--muted)}.proj-h button:hover{color:var(--ink);background:rgba(255,255,255,.1)}
+.chat-item.in{margin-left:14px}
+.pv-files{display:flex;gap:6px;overflow:auto;padding:8px 12px;border-bottom:1px solid var(--glass-line)}
+.pv-files button{padding:4px 11px;border-radius:999px;font-size:12.5px;color:var(--muted);border:1px solid var(--glass-line);white-space:nowrap}
+.pv-files button.on{background:rgba(139,92,246,.4);color:#fff}
+.pv-err{padding:8px 14px;background:rgba(251,113,133,.18);color:#fecdd3;font-size:12.5px}
+.pv-code{margin:0;flex:1;overflow:auto;padding:14px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;tab-size:2}
+@media(max-width:560px){.cb-head .cb-btn span,.pv-bar .cb-btn span{display:none}.pv-title{max-width:100%;flex:1 0 100%}}
+.bubble a{color:#a5b4fc}
+.shot{display:block;max-width:240px;width:100%;border-radius:16px;border:1px solid var(--glass-line);margin-bottom:8px}
+.dots{display:inline-flex;gap:5px;padding:4px 0}
+.dots i{width:7px;height:7px;border-radius:50%;background:#c4b5fd;animation:bounce 1.1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-5px);opacity:1}}
+.extras{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;font-size:13px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.35);color:#bbf7d0}
+.chip .ic{width:16px;height:16px}
+a.chip,button.chip{cursor:pointer}
+.chip.link{background:rgba(255,255,255,.08);border-color:var(--glass-line);color:var(--ink)}
+
+.empty{max-width:660px;margin:4vh auto 0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.bigorb{width:96px;height:96px;border-radius:50%;margin-bottom:4px;
+  background:radial-gradient(circle at 30% 24%,#fff 0,rgba(255,255,255,.35) 10%,rgba(255,255,255,0) 30%),conic-gradient(from 200deg,#8b5cf6,#3b82f6,#6366f1,#c084fc,#8b5cf6);
+  box-shadow:0 0 70px rgba(139,92,246,.7),inset 0 -10px 24px rgba(0,0,0,.35),inset 0 0 22px rgba(255,255,255,.45);animation:float 6s ease-in-out infinite}
+.bigorb.listen{animation:float 6s ease-in-out infinite,pulse 1.4s infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+.empty h2{margin:0;font:700 clamp(26px,5vw,40px)/1.1 var(--font-d);letter-spacing:-.02em}
+.empty h2 b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.empty p{margin:0;color:var(--muted);max-width:50ch}
+.sugs{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:6px}
+.sugs button{padding:8px 15px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--glass-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);font-size:13.5px;transition:.18s}
+.sugs button:hover{background:rgba(255,255,255,.15);transform:translateY(-1px)}
+
+.dock{max-width:820px;width:100%;margin-inline:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:max(2px,env(safe-area-inset-bottom,0px))}
+.interim{align-self:center;padding:6px 14px;border-radius:999px;font-size:13px;background:rgba(0,0,0,.4);border:1px solid var(--glass-line);color:#ddd6fe;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.preview{display:flex;align-items:center;gap:10px;align-self:flex-start;padding:6px 8px 6px 6px;border-radius:18px;background:rgba(0,0,0,.35);border:1px solid var(--glass-line)}
+.preview img{width:48px;height:48px;object-fit:cover;border-radius:12px}
+.composer{border-radius:30px;display:flex;align-items:flex-end;gap:6px;padding:8px}
+.composer textarea{flex:1;min-width:0;resize:none;border:0;background:none;outline:none;padding:10px 6px;max-height:160px;line-height:1.45}
+.composer textarea::placeholder{color:#8a81ad}
+.send{background:var(--grad);border-color:rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 18px rgba(99,102,241,.5)}
+.send:hover{filter:brightness(1.12);background:var(--grad)}
+
+.provsel{appearance:none;-webkit-appearance:none;padding:8px 34px 8px 16px;border-radius:999px;border:1px solid var(--glass-line);color:var(--ink);font-weight:500;font-size:13.5px;max-width:210px;cursor:pointer;
+  background:rgba(0,0,0,.3) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23a59cc8' stroke-width='1.6' stroke-linecap='round'/></svg>") no-repeat right 14px center}
+.provsel option,select.field option{background:#150d2e;color:#f4f1ff}
+select.field{appearance:none;-webkit-appearance:none;padding-right:36px;cursor:pointer;
+  background:rgba(0,0,0,.35) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23a59cc8' stroke-width='1.6' stroke-linecap='round'/></svg>") no-repeat right 14px center}
+.stoppill{align-self:center;background:var(--grad);border-color:rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 24px rgba(99,102,241,.5);animation:pulse 1.8s ease-in-out infinite}
+.spk{font:inherit;color:inherit}
+input[type=range]{width:100%}
+
+/* Kamera */
+.campanel{position:fixed;z-index:30;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(110px + env(safe-area-inset-bottom,0px));width:min(320px,calc(100vw - 36px));border-radius:26px;padding:10px;display:flex;flex-direction:column;gap:10px}
+.campanel video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;background:#000;display:block}
+.camrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.camrow label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);flex:1;min-width:140px}
+
+/* Verbesserter Workspace-Drawer */
+.drawer{position:fixed;z-index:40;top:14px;bottom:14px;right:max(14px,env(safe-area-inset-right,0px));width:min(540px,calc(100vw - 28px));border-radius:28px;display:flex;flex-direction:column;overflow:hidden;animation:slide .25s ease}
+@keyframes slide{from{transform:translateX(30px);opacity:0}}
+.dhead{display:flex;align-items:center;gap:10px;padding:16px 16px 8px 20px}
+.dhead h3{margin:0;flex:1;font:600 19px var(--font-d);display:flex;align-items:center;gap:8px}
+.prov-pill{font-size:11.5px;font-weight:500;padding:3px 9px;border-radius:999px;background:rgba(74,222,128,.14);border:1px solid rgba(74,222,128,.35);color:#bbf7d0}
+.dsearch{padding:0 16px 8px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:2px 16px 10px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;border-radius:999px;color:var(--muted);font-size:13px;border:1px solid rgba(255,255,255,.06);background:rgba(0,0,0,.22);white-space:nowrap;transition:.15s}
+.tabs button:hover{color:var(--ink);background:rgba(255,255,255,.08)}
+.tabs button.on{background:rgba(139,92,246,.32);border-color:rgba(167,139,250,.45);color:#fff}
+.tabs button .cnt{font-size:11px;opacity:.8;background:rgba(0,0,0,.3);padding:1px 6px;border-radius:999px}
+.dbody{flex:1;min-height:0;overflow:auto;padding:4px 16px 18px;display:flex;flex-direction:column;gap:12px}
+.card{padding:13px;border-radius:18px;background:rgba(0,0,0,.28);border:1px solid var(--glass-line);display:flex;flex-direction:column;gap:9px}
+.card.pinned{border-color:rgba(167,139,250,.5);background:rgba(139,92,246,.1)}
+.field{width:100%;padding:9px 13px;border-radius:14px;border:1px solid var(--glass-line);background:rgba(0,0,0,.35);outline:none;transition:.15s}
+.field:focus{border-color:#a78bfa;box-shadow:0 0 0 3px rgba(139,92,246,.25)}
+textarea.field{resize:vertical;min-height:70px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{min-width:0}
+.card h5{margin:0;font:600 11.5px var(--font-b);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.item-t{font-weight:600;overflow-wrap:anywhere}
+.item-m{font-size:13px;color:var(--muted)}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;background:rgba(139,92,246,.22);border:1px solid rgba(167,139,250,.3);color:#ddd6fe}
+
+/* Todo & Lesezeichen & Tools Styles */
+.todo-row{display:flex;align-items:flex-start;gap:10px}
+.todo-chk{width:20px;height:20px;margin-top:2px;accent-color:#8b5cf6;cursor:pointer;flex:none}
+.todo-done .item-t{text-decoration:line-through;opacity:.55}
+.prio-high{border-left:3px solid var(--danger)}
+.prio-normal{border-left:3px solid var(--violet)}
+.prio-low{border-left:3px solid var(--muted)}
+
+.bm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:9px}
+.bm-card{padding:11px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--glass-line);display:flex;flex-direction:column;gap:6px;transition:.15s}
+.bm-card:hover{background:rgba(255,255,255,.11);transform:translateY(-1px)}
+.bm-link{text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+.bm-fav{width:24px;height:24px;border-radius:8px;background:var(--grad);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+
+.timer-big{font:700 42px/1 var(--font-d);text-align:center;letter-spacing:.04em;padding:10px 0;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat-box{padding:10px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--glass-line);text-align:center}
+.stat-box b{display:block;font:700 18px var(--font-d);color:var(--ink)}
+.stat-box span{font-size:11.5px;color:var(--muted)}
+
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(3,1,10,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sheet{width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;border-radius:30px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.sheet h3{margin:0;font:600 22px var(--font-d)}
+.group{display:grid;gap:8px}
+.group label{font-size:13px;color:var(--muted)}
+.group .sub{font-size:12px;color:#8a81ad}
+.group a{color:#a5b4fc}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid var(--glass-line)}
+.sw input{width:20px;height:20px;accent-color:#8b5cf6}
+
+.toast{position:fixed;z-index:60;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;pointer-events:none;padding:10px 18px;border-radius:999px;background:rgba(20,12,45,.92);border:1px solid var(--glass-line);box-shadow:0 12px 40px rgba(0,0,0,.5);transition:.3s;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.scrim{position:fixed;inset:0;z-index:19;background:rgba(3,1,10,.55)}
+
+@media (max-width:820px){
+  .app{grid-template-columns:minmax(0,1fr);padding:10px;padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+  .side{position:fixed;z-index:20;top:10px;bottom:10px;left:10px;width:min(310px,calc(100vw - 20px));transform:translateX(-115%);transition:.28s}
+  .side.open{transform:none}
+  #menuBtn{display:grid}
+  .chat-item .del{opacity:.7}
+  .body{max-width:94%}
+  .campanel{bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:480px){.two{grid-template-columns:1fr}.top{padding-left:12px}.stat-grid{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="m21.4 11-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2.5"/><circle cx="9" cy="12" r="2.5"/><circle cx="17" cy="18" r="2.5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 7 10-7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-9 9M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+  <symbol id="i-todo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v14"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+</svg>
+
+<div class="bg" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div>
+
+<div class="app">
+  <aside class="side glass" id="side">
+    <div class="brand"><div class="logo"></div><span>Timmefy <b>AI</b></span></div>
+    <div style="display:flex;gap:8px"><button class="btn primary" id="newChat" style="flex:1"><svg class="ic"><use href="#i-plus"/></svg>Neuer Chat</button><button class="btn" id="newProj" title="Neues Projekt" aria-label="Neues Projekt"><svg class="ic"><use href="#i-folder"/></svg></button></div>
+    <div class="chatlist" id="chatList"></div>
+    <div class="mini-dash" id="miniDash"></div>
+    <div class="sidefoot">
+      <button class="btn" id="openTools">
+        <span style="display:flex;align-items:center;gap:8px"><svg class="ic"><use href="#i-link"/></svg>Workspace &amp; Hub</span>
+        <span class="badge" id="wsCount">0</span>
+      </button>
+      <button class="btn" id="openSettings"><span style="display:flex;align-items:center;gap:8px"><svg class="ic"><use href="#i-settings"/></svg>Einstellungen</span></button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top glass">
+      <button class="iconbtn" id="menuBtn" aria-label="Menü"><svg class="ic"><use href="#i-menu"/></svg></button>
+      <h1 id="title">Neuer Chat</h1><button class="iconbtn" id="shareBtn" title="Chat teilen" aria-label="Chat teilen"><svg class="ic"><use href="#i-share"/></svg></button>
+      <span class="timer-pill" id="topTimer" hidden title="Timer öffnen"></span>
+      <span class="status" id="status" hidden></span>
+      <select class="provsel" id="provSel" aria-label="KI-Modell wählen"></select>
+      <button class="iconbtn" id="toolsTopBtn" title="Workspace &amp; Verknüpfungen" aria-label="Workspace öffnen"><svg class="ic"><use href="#i-link"/></svg></button>
+      <button class="iconbtn" id="wakeBtn" title="„Hey Timmefy“ aktivieren" aria-label="Hey Timmefy aktivieren"><svg class="ic"><use href="#i-mic"/></svg></button>
+    </header>
+
+    <section class="scroll" id="scroll"><div class="thread" id="thread"></div></section>
+
+    <div class="dock">
+      <div class="interim" id="interim" hidden></div>
+      <button class="btn stoppill" id="stopSpeakBtn" hidden><svg class="ic" style="width:16px;height:16px"><use href="#i-stop"/></svg>Vorlesen stoppen</button>
+      <div class="preview" id="preview" hidden><img id="prevImg" alt="Angehängtes Bild"><button class="iconbtn" id="prevX" aria-label="Bild entfernen" style="width:32px;height:32px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg></button></div>
+      <div class="composer glass">
+        <button class="iconbtn" id="attach" title="Bild anhängen" aria-label="Bild anhängen"><svg class="ic"><use href="#i-clip"/></svg></button>
+        <button class="iconbtn" id="camBtn" title="Kamera" aria-label="Kamera"><svg class="ic"><use href="#i-camera"/></svg></button>
+        <textarea id="input" rows="1" placeholder="Frag Timmefy, erstelle Notizen, Termine, Aufgaben oder Timer …" aria-label="Nachricht"></textarea>
+        <button class="iconbtn" id="micBtn" title="Frage per Sprache stellen" aria-label="Frage per Sprache stellen"><svg class="ic"><use href="#i-mic"/></svg></button>
+        <button class="iconbtn send" id="sendBtn" title="Senden" aria-label="Senden"><svg class="ic"><use href="#i-send"/></svg></button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<input type="file" id="file" accept="image/*" hidden>
+
+<!-- Kamera -->
+<div class="campanel glass" id="camPanel" hidden>
+  <video id="video" playsinline muted></video>
+  <div class="camrow">
+    <button class="btn primary sm" id="snap"><svg class="ic" style="width:16px;height:16px"><use href="#i-camera"/></svg>Foto senden</button>
+    <button class="iconbtn" id="flip" title="Kamera wechseln" aria-label="Kamera wechseln" style="width:34px;height:34px"><svg class="ic" style="width:16px;height:16px"><use href="#i-flip"/></svg></button>
+    <button class="iconbtn" id="camOff" title="Kamera aus" aria-label="Kamera aus" style="width:34px;height:34px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="camrow"><label><input type="checkbox" id="sendCam" style="accent-color:#8b5cf6"> Bild bei jeder Nachricht mitsenden</label></div>
+</div>
+
+<!-- Verbesserter Workspace-Drawer -->
+<aside class="drawer glass" id="drawer" hidden>
+  <div class="dhead">
+    <h3>Workspace <span class="prov-pill" title="Alle Daten werden lokal in deinem Browser gespeichert">● Lokal aktiv</span></h3>
+    <button class="iconbtn" id="closeTools" aria-label="Schließen"><svg class="ic"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="dsearch" id="dSearchWrap">
+    <input class="field" id="dSearch" placeholder="Notizen, Termine, Aufgaben &amp; Links durchsuchen …" aria-label="Workspace durchsuchen">
+  </div>
+  <div class="tabs" role="tablist" id="dTabs">
+    <button data-tab="today" class="on"><svg class="ic" style="width:15px;height:15px"><use href="#i-check"/></svg>Heute</button>
+    <button data-tab="notes"><svg class="ic" style="width:15px;height:15px"><use href="#i-note"/></svg>Notizen <span class="cnt" id="cnt-notes">0</span></button>
+    <button data-tab="todos"><svg class="ic" style="width:15px;height:15px"><use href="#i-todo"/></svg>Aufgaben <span class="cnt" id="cnt-todos">0</span></button>
+    <button data-tab="cal"><svg class="ic" style="width:15px;height:15px"><use href="#i-cal"/></svg>Kalender <span class="cnt" id="cnt-cal">0</span></button>
+    <button data-tab="links"><svg class="ic" style="width:15px;height:15px"><use href="#i-globe"/></svg>Web-Hub <span class="cnt" id="cnt-links">0</span></button>
+    <button data-tab="mail"><svg class="ic" style="width:15px;height:15px"><use href="#i-mail"/></svg>E-Mail <span class="cnt" id="cnt-mail">0</span></button>
+    <button data-tab="tools"><svg class="ic" style="width:15px;height:15px"><use href="#i-clock"/></svg>Tools</button>
+    <button data-tab="extras"><svg class="ic" style="width:15px;height:15px"><use href="#i-plus"/></svg>Extras</button>
+    <button data-tab="sync"><svg class="ic" style="width:15px;height:15px"><use href="#i-db"/></svg>Lokal &amp; Sync</button>
+  </div>
+  <div class="dbody" id="dbody"></div>
+</aside>
+
+<!-- Einstellungen -->
+<div class="modal" id="settings" hidden>
+  <div class="sheet glass" role="dialog" aria-label="Einstellungen">
+    <h3>Einstellungen</h3>
+    <div class="group">
+      <label for="pSel">KI-Modelle &amp; Anbieter</label>
+      <div class="row"><select class="field" id="pSel" style="flex:1"></select><button class="btn sm" id="pAddBtn" type="button">+ Hinzufügen</button></div>
+      <div class="row" id="pAddRow" hidden><select class="field" id="pPreset" style="flex:1"></select><button class="btn primary sm" id="pAddOk" type="button">Anlegen</button></div>
+    </div>
+    <div class="card" id="pEditor">
+      <div class="two">
+        <div class="group"><label for="pName">Name</label><input class="field" id="pName"></div>
+        <div class="group"><label for="pType">Schnittstelle</label><select class="field" id="pType"><option value="openai">OpenAI-kompatibel</option><option value="anthropic">Anthropic</option><option value="gemini">Google Gemini</option></select></div>
+      </div>
+      <div class="group"><label for="pBase">API-Adresse</label><input class="field" id="pBase" placeholder="https://…/v1"></div>
+      <div class="group"><label for="pKey">API-Key</label><input class="field" id="pKey" type="password" autocomplete="off"><span class="sub" id="pKeyHint"></span></div>
+      <div class="group"><label for="pModel">Modell</label>
+        <div class="row"><input class="field" id="pModel" list="modelList" style="flex:1" placeholder="Modellname"><button class="btn sm" id="pLoad" type="button">Modelle laden</button></div>
+        <select class="field" id="pPick" hidden aria-label="Modell aus Liste wählen"></select></div>
+      <div class="group"><label for="pVision">Bild-Modell (optional, sonst wie oben)</label><input class="field" id="pVision" list="modelList"></div>
+      <datalist id="modelList"></datalist>
+      <div class="row"><button class="btn sm danger" id="pDel" type="button">Anbieter entfernen</button></div>
+    </div>
+    <div class="two">
+      <div class="group"><label for="sName">Dein Name (optional)</label><input class="field" id="sName" placeholder="z. B. Timme"></div>
+      <div class="group"><label for="sLang">Sprache für Sprachsteuerung</label>
+        <select class="field" id="sLang"><option value="de-DE">Deutsch</option><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="fr-FR">Français</option><option value="es-ES">Español</option><option value="it-IT">Italiano</option></select></div>
+    </div>
+    <div class="group">
+      <label for="sWake">Zusätzliche Weckwörter (kommagetrennt)</label>
+      <input class="field" id="sWake" placeholder="z. B. dimmi fi, timmy fee">
+      <span class="sub">„Hey Timmefy“ wird auch bei ähnlichem Klang erkannt. Versteht der Browser dich trotzdem falsch, trag hier ein, was unter „Gehört: …“ angezeigt wird.</span>
+    </div>
+    <div class="group">
+      <label for="sVoice">Stimme zum Vorlesen</label>
+      <div class="row"><select class="field" id="sVoice" style="flex:1"></select><button class="btn sm" id="sVoiceTest" type="button">Probe</button></div>
+      <label for="sRate">Tempo <span id="rateVal"></span></label>
+      <input type="range" id="sRate" min="0.7" max="1.4" step="0.05" style="accent-color:#8b5cf6">
+    </div>
+    <label class="sw"><span>Antworten immer vorlesen</span><input type="checkbox" id="sTts"></label>
+    <p class="hint" style="margin:0">Alle Daten (Chats, Notizen, Aufgaben, Termine, Lesezeichen, API-Keys) liegen lokal in diesem Browser (localStorage). Über „Workspace → Lokal &amp; Sync“ kannst du jederzeit ein vollständiges Backup sichern.</p>
+    <div class="row">
+      <button class="btn primary" id="saveSettings">Speichern</button>
+      <button class="btn" id="closeSettings">Abbrechen</button>
+      <span style="flex:1"></span>
+      <button class="btn sm" id="exportAll"><svg class="ic" style="width:16px;height:16px"><use href="#i-down"/></svg>Backup</button>
+      <button class="btn sm danger" id="wipe">Alles löschen</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ---------- PWA Manifest dynamisch einbinden (für App-Installation) ---------- */
+(() => {
+  try {
+    const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="0.5" stop-color="#6366f1"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="#05030c"/><circle cx="256" cy="256" r="165" fill="url(#g)"/><circle cx="205" cy="195" r="45" fill="rgba(255,255,255,0.45)"/></svg>`;
+    const iconUrl = "data:image/svg+xml;base64," + btoa(iconSvg);
+    const manifest = {
+      name: "Timmefy AI",
+      short_name: "Timmefy",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#05030c",
+      theme_color: "#05030c",
+      icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+    };
+    const link = document.createElement("link");
+    link.rel = "manifest";
+    link.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest));
+    document.head.append(link);
+  } catch {}
+})();
+
+/* ---------- Helfer ---------- */
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+const ic = (n, s) => `<svg class="ic"${s ? ` style="width:${s}px;height:${s}px"` : ""}><use href="#i-${n}"/></svg>`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2, "0");
+const fmtLocal = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const gDate = d => `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+const fmtNice = s => { const d = new Date(s); return isNaN(d) ? s : d.toLocaleString("de-DE", {weekday:"short", day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit"}); };
+const isToday = s => { const d = new Date(s), n = new Date(); return !isNaN(d) && d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate(); };
+let toastT;
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 3400); }
+async function copyText(txt, okMsg = "In Zwischenablage kopiert."){
+  try { await navigator.clipboard.writeText(txt); toast(okMsg); }
+  catch { toast("Kopieren fehlgeschlagen."); }
+}
+
+/* ---------- Zustand ---------- */
+const KEY = "timmefy.v1";
+const DEF = { provider:"groq", lang:"de-DE", tts:false, sendCam:false, name:"", voiceURI:"", rate:1.03, wakeExtra:"", lastBackup:0 };
+const PRESETS = {
+  groq:{ name:"Groq", type:"openai", base:"https://api.groq.com/openai/v1", model:"openai/gpt-oss-120b", vision:"qwen/qwen3.8-27b", keyUrl:"https://console.groq.com/keys" },
+  gemini:{ name:"Google Gemini", type:"gemini", base:"https://generativelanguage.googleapis.com/v1beta", model:"gemini-2.5-flash-lite", keyUrl:"https://aistudio.google.com/apikey" },
+  anthropic:{ name:"Anthropic Claude", type:"anthropic", base:"https://api.anthropic.com/v1", model:"claude-sonnet-5-5", keyUrl:"https://console.anthropic.com/settings/keys" },
+  openai:{ name:"OpenAI", type:"openai", base:"https://api.openai.com/v1", model:"", keyUrl:"https://platform.openai.com/api-keys" },
+  mistral:{ name:"Mistral", type:"openai", base:"https://api.mistral.ai/v1", model:"mistral-small-latest", keyUrl:"https://console.mistral.ai/api-keys" },
+  deepseek:{ name:"DeepSeek", type:"openai", base:"https://api.deepseek.com/v1", model:"deepseek-chat", keyUrl:"https://platform.deepseek.com/api_keys" },
+  xai:{ name:"xAI Grok", type:"openai", base:"https://api.x.ai/v1", model:"", keyUrl:"https://console.x.ai" },
+  openrouter:{ name:"OpenRouter (viele Modelle)", type:"openai", base:"https://openrouter.ai/api/v1", model:"openrouter/auto", keyUrl:"https://openrouter.ai/keys" },
+  ollama:{ name:"Ollama (lokal)", type:"openai", base:"http://localhost:11434/v1", model:"", nokey:true },
+  custom:{ name:"Eigener Anbieter", type:"openai", base:"", model:"" }
+};
+const DEFAULT_LINKS = [
+  { id:"bm1", title:"Google Suche", url:"https://www.google.com", cat:"Suche" },
+  { id:"bm2", title:"YouTube", url:"https://www.youtube.com", cat:"Medien" },
+  { id:"bm3", title:"Wikipedia", url:"https://de.wikipedia.org", cat:"Wissen" },
+  { id:"bm4", title:"DeepL Übersetzer", url:"https://www.deepl.com", cat:"Tools" },
+  { id:"bm5", title:"Google Maps", url:"https://maps.google.com", cat:"Navigation" },
+  { id:"bm6", title:"Tagesschau", url:"https://www.tagesschau.de", cat:"News" }
+];
+const mkProv = (pid, over = {}) => ({ id: pid, preset: pid, key: "", vision: "", models: [], ...PRESETS[pid], ...over });
+let S = { chats:[], active:null, notes:[], todos:[], events:[], drafts:[], links:null, settings:{} };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch {}
+S.settings = Object.assign({}, DEF, S.settings);
+if (!Array.isArray(S.notes)) S.notes = [];
+if (!Array.isArray(S.todos)) S.todos = [];
+if (!Array.isArray(S.events)) S.events = [];
+if (!Array.isArray(S.drafts)) S.drafts = [];
+if (!Array.isArray(S.projects)) S.projects = [];
+if (!Array.isArray(S.links)) S.links = JSON.parse(JSON.stringify(DEFAULT_LINKS));
+
+if (!Array.isArray(S.providers) || !S.providers.length) {
+  const o = S.settings;
+  S.providers = [
+    mkProv("groq", { key: o.groqKey || "", model: o.groqModel || PRESETS.groq.model, vision: o.groqVision || PRESETS.groq.vision }),
+    mkProv("gemini", { key: o.geminiKey || "", model: o.geminiModel || PRESETS.gemini.model })
+  ];
+}
+["groqKey", "groqModel", "groqVision", "geminiKey", "geminiModel"].forEach(k => delete S.settings[k]);
+S.providers.forEach(p => { if (p.id === "groq") {
+  if (["llama-3.3-70b-versatile", "llama-3.1-8b-instant"].includes(p.model)) p.model = PRESETS.groq.model;
+  if (/llama-4-/.test(p.vision || "")) p.vision = PRESETS.groq.vision; } });
+if (!S.providers.some(p => p.id === S.settings.provider)) S.settings.provider = S.providers[0].id;
+const curProv = () => S.providers.find(p => p.id === S.settings.provider) || S.providers[0];
+
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch {
+    S.chats.forEach(c => c.messages.forEach((m, i) => { if (m.img && i < c.messages.length - 2) delete m.img; if (m.gen && i < c.messages.length - 2) delete m.gen; }));
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast("Speicher voll – bitte alte Chats löschen oder Backup exportieren."); }
+  }
+  updateBadges();
+}
+const chat = () => S.chats.find(c => c.id === S.active);
+
+/* ---------- Extras-Tab: Rechner, Einheiten, Passwort, Zufall, Stoppuhr, Wetter, Text ---------- */
+const UNITS = { "Länge": { m: 1, km: 1000, cm: .01, mm: .001, mi: 1609.344, ft: .3048, in: .0254 }, "Gewicht": { kg: 1, g: .001, lb: .45359237, oz: .0283495 }, "Volumen": { l: 1, ml: .001, gal: 3.78541, "fl oz": .0295735 }, "Temperatur": { "°C": 1, "°F": 1, K: 1 } };
+const WMO = c => c === 0 ? "klar" : c <= 3 ? "wolkig" : c <= 48 ? "Nebel" : c <= 57 ? "Nieselregen" : c <= 67 ? "Regen" : c <= 77 ? "Schnee" : c <= 82 ? "Schauer" : c >= 95 ? "Gewitter" : "wechselhaft";
+let swIv = null;
+function renderExtras(){
+  const b = $("#dbody"); b.innerHTML = ""; clearInterval(swIv);
+  const $c = (el, s) => el.querySelector(s);
+  // Rechner
+  const calc = card(`<h5>Taschenrechner</h5><div class="row"><input class="field" id="cIn" placeholder="z. B. (12,5 + 7) * 3 / 2" style="flex:1"><button class="btn sm primary" id="cGo">=</button></div><div class="item-m" id="cOut">Erlaubt: + − * / ( ) % ^</div>`);
+  const doCalc = () => { const e = $c(calc, "#cIn").value.replace(/,/g, ".").replace(/\^/g, "**").replace(/×/g, "*").replace(/÷/g, "/"); const o = $c(calc, "#cOut");
+    if (!/^[\d\s+\-*/().%]+$/.test(e)) { o.textContent = "Nur Zahlen und + − * / ( ) % ^"; return; }
+    try { const r = Function('"use strict";return (' + e + ")")(); o.textContent = "= " + (Number.isFinite(r) ? +r.toPrecision(12) : "nicht definiert"); } catch { o.textContent = "Ungültiger Ausdruck"; } };
+  $c(calc, "#cGo").onclick = doCalc; $c(calc, "#cIn").onkeydown = e => { if (e.key === "Enter") doCalc(); };
+  // Einheiten
+  const un = card(`<h5>Einheiten-Umrechner</h5><div class="row"><select class="field" id="uCat" style="flex:1">${Object.keys(UNITS).map(k => `<option>${k}</option>`).join("")}</select></div><div class="row"><input class="field" type="number" id="uVal" value="1" style="flex:1"><select class="field" id="uFrom" style="width:90px"></select><span>→</span><select class="field" id="uTo" style="width:90px"></select></div><div class="item-m" id="uOut"></div>`);
+  const fillU = () => { const ks = Object.keys(UNITS[$c(un, "#uCat").value]); $c(un, "#uFrom").innerHTML = ks.map(k => `<option>${k}</option>`).join(""); $c(un, "#uTo").innerHTML = ks.map((k, i) => `<option${i === 1 ? " selected" : ""}>${k}</option>`).join(""); doU(); };
+  const doU = () => { const cat = $c(un, "#uCat").value, v = +$c(un, "#uVal").value, f = $c(un, "#uFrom").value, t = $c(un, "#uTo").value; let r;
+    if (cat === "Temperatur") { const k = f === "°C" ? v + 273.15 : f === "°F" ? (v - 32) * 5 / 9 + 273.15 : v; r = t === "°C" ? k - 273.15 : t === "°F" ? (k - 273.15) * 9 / 5 + 32 : k; }
+    else r = v * UNITS[cat][f] / UNITS[cat][t];
+    $c(un, "#uOut").textContent = `${v} ${f} = ${+r.toPrecision(8)} ${t}`; };
+  $c(un, "#uCat").onchange = fillU; ["#uVal", "#uFrom", "#uTo"].forEach(s => { $c(un, s).oninput = doU; }); fillU();
+  // Passwort
+  const pw = card(`<h5>Passwort-Generator</h5><div class="row"><input type="range" id="pLen" min="8" max="64" value="20" style="flex:1"><b id="pN">20</b></div><label class="row"><input type="checkbox" id="pSym" checked> Sonderzeichen</label><div class="row"><input class="field" id="pOut" readonly style="flex:1;font-family:ui-monospace,monospace"><button class="btn sm primary" id="pGen">Neu</button><button class="btn sm" id="pCp">Kopieren</button></div>`);
+  const gen = () => { const n = +$c(pw, "#pLen").value, set = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789" + ($c(pw, "#pSym").checked ? "!@#$%&*?+-_=" : ""), a = new Uint32Array(n); crypto.getRandomValues(a); $c(pw, "#pN").textContent = n; $c(pw, "#pOut").value = [...a].map(x => set[x % set.length]).join(""); };
+  ["#pLen", "#pSym"].forEach(s => { $c(pw, s).oninput = gen; }); $c(pw, "#pGen").onclick = gen; $c(pw, "#pCp").onclick = () => copyText($c(pw, "#pOut").value, "Passwort kopiert."); gen();
+  // Zufall
+  const rn = card(`<h5>Würfel &amp; Zufall</h5><div class="row"><button class="btn sm" data-r="6">W6</button><button class="btn sm" data-r="20">W20</button><button class="btn sm" data-r="coin">Münze</button><input class="field" type="number" id="rMin" value="1" style="width:70px"><input class="field" type="number" id="rMax" value="100" style="width:70px"><button class="btn sm" data-r="range">Zahl</button></div><div class="timer-big" id="rOut" style="font-size:32px">–</div>`);
+  rn.onclick = e => { const k = e.target.dataset.r; if (!k) return; const R = (a, z) => { const u = new Uint32Array(1); crypto.getRandomValues(u); return a + u[0] % (z - a + 1); };
+    $c(rn, "#rOut").textContent = k === "coin" ? (R(0, 1) ? "Kopf" : "Zahl") : k === "range" ? R(Math.min(+$c(rn, "#rMin").value, +$c(rn, "#rMax").value), Math.max(+$c(rn, "#rMin").value, +$c(rn, "#rMax").value)) : R(1, +k); };
+  // Stoppuhr
+  const sw = card(`<h5>Stoppuhr</h5><div class="timer-big" id="swT">00:00.0</div><div class="row" style="justify-content:center"><button class="btn sm primary" id="swGo">Start</button><button class="btn sm" id="swLap">Runde</button><button class="btn sm danger" id="swRs">Reset</button></div><div class="item-m" id="swL"></div>`);
+  let t0 = 0, acc = 0, on = false; const fmt = ms => { const s = ms / 1000; return String(Math.floor(s / 60)).padStart(2, "0") + ":" + (s % 60).toFixed(1).padStart(4, "0"); };
+  const tick = () => { if (!sw.isConnected) { clearInterval(swIv); return; } $c(sw, "#swT").textContent = fmt(acc + (on ? Date.now() - t0 : 0)); };
+  $c(sw, "#swGo").onclick = () => { if (on) { acc += Date.now() - t0; on = false; clearInterval(swIv); $c(sw, "#swGo").textContent = "Weiter"; } else { t0 = Date.now(); on = true; swIv = setInterval(tick, 100); $c(sw, "#swGo").textContent = "Stopp"; } tick(); };
+  $c(sw, "#swLap").onclick = () => { if (acc || on) $c(sw, "#swL").innerHTML += `<div>${fmt(acc + (on ? Date.now() - t0 : 0))}</div>`; };
+  $c(sw, "#swRs").onclick = () => { on = false; acc = 0; clearInterval(swIv); $c(sw, "#swGo").textContent = "Start"; $c(sw, "#swL").innerHTML = ""; tick(); };
+  // Wetter
+  const we = card(`<h5>Wetter (Open-Meteo)</h5><div class="row"><input class="field" id="wCity" placeholder="Stadt, z. B. Köln" value="${esc(S.settings.city || "")}" style="flex:1"><button class="btn sm primary" id="wGo">Anzeigen</button></div><div class="item-m" id="wOut">Gib eine Stadt ein.</div>`);
+  const doW = async () => { const q = $c(we, "#wCity").value.trim(), o = $c(we, "#wOut"); if (!q) return; o.textContent = "Lade …";
+    try { const g = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=de`)).json(); const p = g.results && g.results[0]; if (!p) { o.textContent = "Ort nicht gefunden."; return; }
+      const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=3`)).json();
+      S.settings.city = q; save(); const c = w.current, d = w.daily;
+      o.innerHTML = `<b>${esc(p.name)}${p.country ? ", " + esc(p.country) : ""}</b><br>Jetzt: ${Math.round(c.temperature_2m)} °C (gefühlt ${Math.round(c.apparent_temperature)} °C), ${WMO(c.weather_code)}, Wind ${Math.round(c.wind_speed_10m)} km/h<br>` + d.time.map((t, i) => `${new Date(t).toLocaleDateString("de-DE", { weekday: "short" })}: ${Math.round(d.temperature_2m_min[i])}–${Math.round(d.temperature_2m_max[i])} °C, ${WMO(d.weather_code[i])}, Regen ${d.precipitation_probability_max[i] ?? 0} %`).join("<br>");
+    } catch { o.textContent = "Wetter konnte nicht geladen werden (Internet?)."; } };
+  $c(we, "#wGo").onclick = doW; $c(we, "#wCity").onkeydown = e => { if (e.key === "Enter") doW(); };
+  // Text
+  const tx = card(`<h5>Text-Werkzeug</h5><textarea class="field" id="tIn" placeholder="Text einfügen …"></textarea><div class="item-m" id="tOut">0 Zeichen · 0 Wörter · 0 Zeilen</div><div class="row"><button class="btn sm" data-t="up">GROSS</button><button class="btn sm" data-t="low">klein</button><button class="btn sm" data-t="cp">Kopieren</button></div>`);
+  const cnt = () => { const v = $c(tx, "#tIn").value; $c(tx, "#tOut").textContent = `${v.length} Zeichen · ${(v.trim().match(/\S+/g) || []).length} Wörter · ${v ? v.split("\n").length : 0} Zeilen`; };
+  $c(tx, "#tIn").oninput = cnt; tx.onclick = e => { const k = e.target.dataset.t, i = $c(tx, "#tIn"); if (k === "up") i.value = i.value.toUpperCase(); else if (k === "low") i.value = i.value.toLowerCase(); else if (k === "cp") copyText(i.value); cnt(); };
+  b.append(calc, un, pw, rn, sw, we, tx);
+}
+
+/* ---------- Projekte, Teilen, Bilder, Webseiten öffnen ---------- */
+let nextPid = null, pendingOpen = [], pendingGen = [];
+function projectCtx(){
+  const c = chat(), pr = c && c.pid && S.projects.find(p => p.id === c.pid); if (!pr) return "";
+  let left = 30000; const parts = [];
+  S.chats.filter(x => x.pid === pr.id && x.id !== c.id).sort((a, b) => b.updated - a.updated).forEach(o => {
+    if (left <= 0) return;
+    const t = o.messages.map(m => (m.role === "user" ? "Nutzer: " : "KI: ") + stripActions(m.content || "").slice(0, 1500)).join("\n").slice(-Math.min(6000, left));
+    left -= t.length; parts.push(`### Chat „${o.title}“\n${t}`);
+  });
+  return `\n\nPROJEKT „${pr.name}“${pr.instr ? "\nAnweisungen für dieses Projekt: " + pr.instr : ""}\nDu kennst alle anderen Chats dieses Projekts (Auszüge, neueste zuerst) und nutzt sie als Kontext:\n${parts.join("\n\n") || "(noch keine anderen Chats im Projekt)"}`;
+}
+async function genImage(prompt){
+  let prov = S.settings.imgProv || "pollinations";
+  const pm = prompt.match(/^(openai|gemini|pollinations)\s*:\s*/i); if (pm) { prov = pm[1].toLowerCase(); prompt = prompt.slice(pm[0].length); }
+  const shrink = url => new Promise(res => { const i = new Image(); i.onload = () => { const k = Math.min(1, 900 / Math.max(i.width, i.height)), cv = document.createElement("canvas"); cv.width = i.width * k; cv.height = i.height * k; cv.getContext("2d").drawImage(i, 0, 0, cv.width, cv.height); res(cv.toDataURL("image/jpeg", .86)); }; i.onerror = () => res(url); i.src = url; });
+  const key = id => S.providers.find(x => x.preset === id && x.key);
+  if (prov === "openai") {
+    const p = key("openai"); if (!p) throw new Error("Für OpenAI ist kein API-Key hinterlegt.");
+    const r = await fetch(p.base.replace(/\/+$/, "") + "/images/generations", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + p.key }, body: JSON.stringify({ model: "gpt-image-1", prompt, size: "1024x1024" }) });
+    const j = await r.json(); if (!r.ok) throw new Error(j.error?.message || "HTTP " + r.status);
+    return shrink("data:image/png;base64," + j.data[0].b64_json);
+  }
+  if (prov === "gemini") {
+    const p = key("gemini"); if (!p) throw new Error("Für Gemini ist kein API-Key hinterlegt.");
+    const r = await fetch(p.base.replace(/\/+$/, "") + "/models/gemini-2.5-flash-image:generateContent", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": p.key }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
+    const j = await r.json(); if (!r.ok) throw new Error(j.error?.message || "HTTP " + r.status);
+    const d = (j.candidates?.[0]?.content?.parts || []).map(x => x.inlineData || x.inline_data).find(Boolean);
+    if (!d) throw new Error("Gemini hat kein Bild geliefert."); return shrink(`data:${d.mimeType || d.mime_type || "image/png"};base64,${d.data}`);
+  }
+  const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=1024&nologo=true&seed=${Math.floor(Math.random() * 1e6)}`;
+  try {
+    const r = await fetch(url); if (!r.ok) throw new Error("HTTP " + r.status);
+    const b = await r.blob();
+    return shrink(await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b); }));
+  } catch (e) { if (e instanceof TypeError) return url; throw e; }
+}
+async function genToChat(prompt){
+  let c = chat();
+  if (!c) { c = { id: uid(), title: "Bild: " + prompt.slice(0, 36), created: Date.now(), updated: Date.now(), messages: [] }; if (nextPid) c.pid = nextPid; nextPid = null; S.chats.push(c); S.active = c.id; }
+  c.messages.push({ role: "user", content: "/bild " + prompt });
+  const bot = { role: "assistant", content: "Ich erstelle das Bild …" }; c.messages.push(bot); renderAll(); scrollDown(); setBusy(true);
+  try { bot.gen = await genImage(prompt); bot.content = "Bild zu: „" + prompt.replace(/^(openai|gemini|pollinations)\s*:\s*/i, "") + "“"; }
+  catch (e) { bot.content = "**Fehler:** Bild konnte nicht erstellt werden – " + e.message; }
+  c.updated = Date.now(); save(); renderThread(); renderList(); setBusy(false); scrollDown();
+}
+const chatText = c => c.messages.map(m => (m.role === "user" ? "Du: " : "Timmefy: ") + stripActions(m.content || "")).join("\n\n");
+const chatMd = c => "# " + c.title + "\n\n" + c.messages.map(m => `**${m.role === "user" ? "Du" : "Timmefy"}:**\n\n${stripActions(m.content || "")}`).join("\n\n---\n\n") + "\n";
+function chatHtml(c){
+  const body = c.messages.map(m => `<div class="m ${m.role}"><b>${m.role === "user" ? "Du" : "Timmefy"}</b>${m.role === "user" ? "<p>" + esc(m.content).replace(/\n/g, "<br>") + "</p>" : md(stripActions(m.content || ""), true)}${m.gen ? `<img src="${m.gen}" alt="Bild">` : ""}</div>`).join("");
+  return `<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(c.title)}</title><style>body{font:16px/1.55 system-ui,sans-serif;background:#0b0818;color:#f4f1ff;max-width:760px;margin:0 auto;padding:24px}.m{margin:14px 0;padding:12px 16px;border-radius:16px;background:#1a1433}.m.user{background:#3b2d8a}.m b{display:block;font-size:12px;color:#a59cc8;margin-bottom:4px}pre{overflow:auto;background:#000a;padding:12px;border-radius:12px}code{font:13px ui-monospace,monospace}.cb-act,.filebar{display:none}.cb-head{font-size:12px;color:#a59cc8}img{max-width:100%;border-radius:12px}</style><h1>${esc(c.title)}</h1>${body}<p style="color:#a59cc8;font-size:12px">Erstellt mit Timmefy AI</p></html>`;
+}
+function openShare(){
+  const c = chat(); if (!c || !c.messages.length) { toast("Dieser Chat ist noch leer."); return; }
+  const w = document.createElement("div"); w.className = "modal";
+  w.innerHTML = `<div class="sheet glass"><h3>Chat teilen</h3><p class="hint">Timmefy läuft lokal auf deinem Gerät. Du teilst den Chat als Text oder Datei, die andere öffnen oder in ihr Timmefy importieren können.</p>
+    <div class="group"><button class="btn" data-s="copy">${ic("copy")}Als Text kopieren</button><button class="btn" data-s="md">${ic("down")}Markdown (.md)</button><button class="btn" data-s="html">${ic("down")}Webseite (.html), überall lesbar</button><button class="btn" data-s="json">${ic("down")}Timmefy-Datei (.json), zum Import</button>${navigator.share ? `<button class="btn primary" data-s="sys">${ic("ext")}Teilen …</button>` : ""}</div>
+    <div class="two"><button class="btn" data-s="imp">Chat importieren …</button><button class="btn" data-s="x">Schließen</button></div><input type="file" accept=".json,application/json" hidden></div>`;
+  const fi = w.querySelector("input"), nm = c.title.replace(/[^\w\-äöüÄÖÜß ]+/g, "").trim().replace(/\s+/g, "-").slice(0, 40) || "chat";
+  fi.onchange = async () => {
+    try { const j = JSON.parse(await fi.files[0].text()); if (!j.timmefy || !j.chat) throw 0; const n = j.chat; n.id = uid(); delete n.pid; n.updated = Date.now(); S.chats.push(n); S.active = n.id; save(); renderAll(); w.remove(); toast("Chat importiert."); }
+    catch { toast("Das ist keine gültige Timmefy-Chat-Datei."); }
+  };
+  w.onclick = e => {
+    if (e.target === w) return w.remove();
+    const a = e.target.closest("[data-s]")?.dataset.s; if (!a) return;
+    if (a === "x") w.remove();
+    else if (a === "copy") copyText(chatText(c), "Chat kopiert.");
+    else if (a === "md") download(nm + ".md", chatMd(c), "text/markdown");
+    else if (a === "html") download(nm + ".html", chatHtml(c), "text/html");
+    else if (a === "json") download(nm + ".json", JSON.stringify({ timmefy: 1, chat: c }), "application/json");
+    else if (a === "sys") navigator.share({ title: c.title, text: chatText(c) }).catch(() => {});
+    else if (a === "imp") fi.click();
+  };
+  document.body.append(w);
+}
+$("#shareBtn").onclick = openShare;
+$("#newProj").onclick = () => {
+  if (busy) return; const n = prompt("Name des neuen Projekts:"); if (!n || !n.trim()) return;
+  const pr = { id: uid(), name: n.trim(), instr: "" }; S.projects.push(pr); S.active = null; nextPid = pr.id; save(); renderAll(); closeSide(); $("#input").focus();
+};
+
+/* ---------- Code-Boxen: Kopieren, Download, ZIP, Vorschau ---------- */
+const unesc = s => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+const LANG_EXT = { html:"html", htm:"html", css:"css", javascript:"js", js:"js", mjs:"mjs", typescript:"ts", ts:"ts", jsx:"jsx", tsx:"tsx", json:"json",
+  python:"py", py:"py", java:"java", kotlin:"kt", kt:"kt", crystal:"cr", cr:"cr", markdown:"md", md:"md", text:"txt", txt:"txt", svg:"svg", xml:"xml",
+  yaml:"yml", yml:"yml", sh:"sh", bash:"sh", shell:"sh", php:"php", c:"c", cpp:"cpp", "c++":"cpp", cs:"cs", csharp:"cs", go:"go", rust:"rs", rs:"rs",
+  sql:"sql", toml:"toml", gradle:"gradle", properties:"properties", bat:"bat", ini:"ini" };
+const FILE_EXT = new Set([...Object.values(LANG_EXT), "htm"]);
+const BASE_NAME = { html:"index", css:"style", js:"script", json:"data", py:"main", java:"Main", kt:"Main", cr:"main", md:"README", svg:"image", txt:"text" };
+const NAME_RE = /^[\w\-\/]+(?:\.[\w\-]+)*\.[A-Za-z][A-Za-z0-9]{0,9}$/;
+const MIME_MAP = { html:"text/html", htm:"text/html", css:"text/css", js:"text/javascript", mjs:"text/javascript", json:"application/json", svg:"image/svg+xml", md:"text/markdown", xml:"application/xml" };
+const cbMime = n => (MIME_MAP[n.split(".").pop().toLowerCase()] || "text/plain") + ";charset=utf-8";
+const cbSafe = n => n.replace(/\\/g, "/").split("/").filter(p => p && p !== "." && p !== "..").join("/") || "datei.txt";
+const cbFlat = n => cbSafe(n).replace(/\//g, "_");
+
+/* Sprache, Dateiname und "ist das eine Datei?" aus Info-Zeile, Kommentar oder vorheriger Textzeile bestimmen */
+function cbMeta(info, code, before, used){
+  let lang = "", name = "";
+  info.replace(/&quot;|&#39;/g, " ").replace(/[:=,]/g, " ").split(/\s+/).filter(Boolean).forEach(tk => {
+    if (/^(title|file|filename|datei|path)$/i.test(tk)) return;
+    if (!name && NAME_RE.test(tk)) name = tk;
+    else if (!lang && /^[\w+#-]+$/.test(tk)) lang = tk.toLowerCase();
+  });
+  let strip = false;
+  if (!name) { const f0 = unesc(code.split("\n")[0]).trim(); if (NAME_RE.test(f0) && FILE_EXT.has(f0.split(".").pop().toLowerCase())) { name = f0; strip = true; } }
+  if (!name) {
+    const fl = unesc(code.split("\n")[0]);
+    const m = fl.match(/^\s*(?:<!--|\/\/|\/\*|#|--|;)\s*(?:(?:file(?:name)?|datei|pfad|path)\s*[:=]?\s*)?(\S+?)\s*(?:-->|\*\/)?\s*$/i);
+    if (m && NAME_RE.test(m[1])) name = m[1];
+  }
+  if (!name) {
+    const prev = before.replace(/\s+$/, "").split("\n").pop() || "";
+    if (prev.length <= 140) {
+      const hits = [...new Set(prev.replace(/\u0000\d+\u0000/g, "").match(/[\w\-\/]+\.[A-Za-z][A-Za-z0-9]{0,9}\b/g) || [])]
+        .filter(h => FILE_EXT.has(h.split(".").pop().toLowerCase()));
+      if (hits.length === 1 && (!LANG_EXT[lang] || LANG_EXT[lang] === (LANG_EXT[hits[0].split(".").pop().toLowerCase()] || hits[0].split(".").pop().toLowerCase()))) name = hits[0];
+    }
+  }
+  let ext = name ? name.split(".").pop().toLowerCase() : (LANG_EXT[lang] || "");
+  if (!lang) lang = ext;
+  const lines = code.split("\n").length;
+  const isFile = !!name || (!!ext && !["sh", "txt"].includes(ext) && lines >= 5);
+  if (isFile) {
+    if (!name) name = (BASE_NAME[ext] || "datei") + "." + ext;
+    let n = name, i = 2;
+    while (used.has(n.toLowerCase())) n = name.replace(/(\.[^.\/]+)?$/, `-${i++}$1`);
+    name = n; used.add(n.toLowerCase());
+  }
+  return { name, lang, isFile, strip, preview: isFile && /\.(html?|svg)$/i.test(name) };
+}
+function cbBoxHtml(x, code, open){
+  const label = x.isFile ? x.name : (x.lang || "Code");
+  return `<div class="codebox" data-name="${esc(x.name)}" data-lang="${esc(x.lang)}"${x.isFile ? ' data-file="1"' : ""}${open ? " data-open" : ""}>`
+    + `<div class="cb-head"><span class="cb-name">${esc(label)}</span>${x.isFile && x.lang ? `<span class="cb-lang">${esc(x.lang)}</span>` : ""}<span class="cb-act">`
+    + `<button type="button" class="cb-btn" data-cb="copy" title="Code kopieren">${ic("copy")}<span>Kopieren</span></button>`
+    + (x.preview ? `<button type="button" class="cb-btn" data-cb="prev" title="Vorschau öffnen">${ic("eye")}<span>Vorschau</span></button>` : "")
+    + (x.isFile ? `<button type="button" class="cb-btn" data-cb="dl" title="Datei herunterladen">${ic("down")}<span>Download</span></button>` : "")
+    + `</span></div><pre><code>${code}</code></pre></div>`;
+}
+function cbFooter(files){
+  const prev = files.some(f => f.preview) ? `<button type="button" class="cb-btn" data-cb="prevmain">${ic("eye")}<span>Vorschau</span></button>` : "";
+  if (files.length === 1) return `<div class="filebar"><span class="fb-t">${esc(files[0].name)}</span><button type="button" class="cb-btn pri" data-cb="dlone">${ic("down")}<span>Datei herunterladen</span></button>${prev}</div>`;
+  return `<div class="filebar"><span class="fb-t">${files.length} Dateien: ${files.map(f => esc(f.name)).join(", ")}</span><button type="button" class="cb-btn pri" data-cb="zip">${ic("down")}<span>Alle als ZIP</span></button>${prev}</div>`;
+}
+
+/* Minimaler ZIP-Writer (ohne Kompression, ohne Bibliothek) */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = u8 => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function makeZip(files){
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const d = new Date(), time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  files.forEach(f => {
+    const nm = enc.encode(f.name), data = enc.encode(f.data), crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, time, true); lh.setUint16(12, date, true); lh.setUint32(14, crc, true);
+    lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, nm.length, true); lh.setUint16(28, 0, true);
+    parts.push(new Uint8Array(lh.buffer), nm, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+    ch.setUint16(12, time, true); ch.setUint16(14, date, true); ch.setUint32(16, crc, true);
+    ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, nm.length, true);
+    ch.setUint32(42, off, true);
+    cen.push(new Uint8Array(ch.buffer), nm);
+    off += 30 + nm.length + data.length;
+  });
+  const cenSize = cen.reduce((a, b) => a + b.length, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cenSize, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, new Uint8Array(end.buffer)], { type: "application/zip" });
+}
+
+/* Vorschau: eigene Seite aus der HTML-Datei bauen (verlinkte CSS/JS-Dateien aus derselben Antwort werden eingebettet) */
+function pvDoc(f, all){
+  const by = {}; all.forEach(x => { by[x.name.split("/").pop().toLowerCase()] = x; });
+  const base = u => u.split("#")[0].split("?")[0].split("/").pop().toLowerCase();
+  let h = f.code;
+  if (/\.svg$/i.test(f.name)) return `<!doctype html><meta charset="utf-8"><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#fff">${h}</body>`;
+  h = h.replace(/<link\b[^>]*>/gi, m => {
+    if (!/rel\s*=\s*["']?stylesheet/i.test(m)) return m;
+    const u = (m.match(/href\s*=\s*["']([^"']+)["']/i) || [])[1], x = u && by[base(u)];
+    return x && x !== f ? `<style>\n${x.code}\n</style>` : m;
+  });
+  h = h.replace(/<script\b([^>]*)\bsrc\s*=\s*["']([^"']+)["']([^>]*)>\s*<\/script>/gi, (m, a, u, b) => {
+    const x = by[base(u)];
+    return x && x !== f ? `<script${a}${b}>\n${x.code.replace(/<\/script/gi, "<\\/script")}\n<\/script>` : m;
+  });
+  if (!/<html|<!doctype/i.test(h)) h = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>${h}</body></html>`;
+  return h;
+}
+const PV_INJ = "<scr" + "ipt>addEventListener('error',e=>parent.postMessage({tmfy:'err',msg:(e.message||'Fehler')+(e.lineno?' (Zeile '+e.lineno+')':'')},'*'));addEventListener('unhandledrejection',e=>parent.postMessage({tmfy:'err',msg:String(e.reason)},'*'));addEventListener('keydown',e=>{if(e.key==='Escape')parent.postMessage({tmfy:'esc'},'*')});document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');if(/^(https?:|mailto:|tel:|#|javascript:)/i.test(h))return;e.preventDefault();parent.postMessage({tmfy:'nav',href:h},'*')},true)</scr" + "ipt>";
+let pvEsc = null, pvMsg = null;
+function closePreview(){
+  const w = document.getElementById("pv"); if (w) w.remove();
+  if (pvEsc) { document.removeEventListener("keydown", pvEsc); pvEsc = null; }
+  if (pvMsg) { removeEventListener("message", pvMsg); pvMsg = null; }
+}
+function openPreview(f, all){
+  closePreview();
+  all = all && all.length ? all : [f];
+  const isP = x => /\.(html?|svg)$/i.test(x.name);
+  let cur = f, mode = isP(f) ? "run" : "code";
+  const w = document.createElement("div"); w.className = "pv"; w.id = "pv";
+  w.innerHTML = `<div class="pv-card glass" role="dialog" aria-modal="true" aria-label="Vorschau">
+    <div class="pv-bar"><div class="seg"><button type="button" data-pv="run">Vorschau</button><button type="button" data-pv="code">Code</button></div>
+      <span class="sp"></span>
+      <button type="button" class="cb-btn" data-pv="mob" title="Mobil-Ansicht umschalten"><span>Mobil</span></button>
+      <button type="button" class="cb-btn" data-pv="reload" title="Neu laden">${ic("flip")}<span>Neu laden</span></button>
+      <button type="button" class="cb-btn" data-pv="copy" title="Code kopieren">${ic("copy")}<span>Kopieren</span></button>
+      ${all.length > 1 ? `<button type="button" class="cb-btn" data-pv="zip" title="Alle Dateien als ZIP">${ic("down")}<span>ZIP</span></button>` : ""}
+      <button type="button" class="cb-btn pri" data-pv="dl" title="Diese Datei herunterladen">${ic("down")}<span>Download</span></button>
+      <button type="button" class="cb-btn" data-pv="close" aria-label="Schließen">${ic("x")}</button></div>
+    <div class="pv-files"></div><div class="pv-err" hidden></div>
+    <div class="pv-body"><iframe class="pv-frame" title="Vorschau" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-pointer-lock"></iframe><pre class="pv-code" hidden><code></code></pre></div></div>`;
+  const fr = w.querySelector(".pv-frame"), codeEl = w.querySelector(".pv-code"), body = w.querySelector(".pv-body"), tabs = w.querySelector(".pv-files"), err = w.querySelector(".pv-err");
+  const show = () => {
+    tabs.innerHTML = "";
+    all.forEach(x => { const b = document.createElement("button"); b.type = "button"; b.textContent = x.name; if (x === cur) b.className = "on"; b.onclick = () => { cur = x; if (!isP(x)) mode = "code"; show(); }; tabs.append(b); });
+    tabs.hidden = all.length < 2;
+    w.querySelectorAll(".seg button").forEach(s => s.classList.toggle("on", s.dataset.pv === mode));
+    err.hidden = true;
+    const run = mode === "run" && isP(cur);
+    fr.hidden = !run; codeEl.hidden = run;
+    codeEl.firstChild.textContent = cur.code;
+    if (run) { fr.removeAttribute("srcdoc"); requestAnimationFrame(() => { fr.srcdoc = pvDoc(cur, all) + PV_INJ; }); }
+  };
+  w.addEventListener("click", ev => {
+    if (ev.target === w) return closePreview();
+    const b = ev.target.closest("[data-pv]"); if (!b) return;
+    const a = b.dataset.pv;
+    if (a === "close") closePreview();
+    else if (a === "run") { mode = "run"; if (!isP(cur)) cur = all.find(isP) || cur; show(); }
+    else if (a === "code") { mode = "code"; show(); }
+    else if (a === "reload") show();
+    else if (a === "mob") body.classList.toggle("mob");
+    else if (a === "copy") copyText(cur.code, "Code kopiert.");
+    else if (a === "dl") download(cbFlat(cur.name), cur.code, cbMime(cur.name));
+    else if (a === "zip") download("timmefy-code-" + new Date().toISOString().slice(0, 10) + ".zip", makeZip(all.map(x => ({ name: cbSafe(x.name), data: x.code }))), "application/zip");
+  });
+  pvMsg = ev => {
+    if (ev.source !== fr.contentWindow || !ev.data) return;
+    if (ev.data.tmfy === "nav") {
+      const base = String(ev.data.href).split("#")[0].split("?")[0].split("/").pop().toLowerCase();
+      const x = all.find(y => isP(y) && y.name.split("/").pop().toLowerCase() === base);
+      if (x) { cur = x; mode = "run"; show(); } else { err.textContent = "Link zu „" + ev.data.href + "“: Diese Datei ist nicht in der Antwort enthalten."; err.hidden = false; }
+    } else if (ev.data.tmfy === "esc") closePreview();
+    else if (ev.data.tmfy === "err") { err.textContent = "⚠ JavaScript-Fehler: " + ev.data.msg; err.hidden = false; }
+  };
+  addEventListener("message", pvMsg);
+  pvEsc = ev => { if (ev.key === "Escape") closePreview(); };
+  document.addEventListener("keydown", pvEsc);
+  document.body.append(w); show();
+}
+const cbInfo = el => ({ el, name: el.dataset.name || "code.txt", lang: el.dataset.lang || "", code: el.querySelector("code").textContent });
+const cbFiles = root => [...root.querySelectorAll('.codebox[data-file="1"]')].map(cbInfo);
+document.addEventListener("click", e => {
+  const btn = e.target.closest("[data-cb]"); if (!btn) return;
+  const bub = btn.closest(".bubble"); if (!bub) return;
+  const act = btn.dataset.cb, files = cbFiles(bub), boxEl = btn.closest(".codebox"), f = boxEl ? cbInfo(boxEl) : null;
+  if (act === "copy" && f) {
+    copyText(f.code, "Code kopiert.");
+    const s = btn.querySelector("span"); if (s) { const o = s.textContent; s.textContent = "Kopiert"; setTimeout(() => { s.textContent = o; }, 1400); }
+  }
+  else if (act === "dl" && f) { download(cbFlat(f.name), f.code, cbMime(f.name)); toast("Download gestartet: " + cbFlat(f.name)); }
+  else if (act === "prev" && f) openPreview(f, files.length ? files : [f]);
+  else if (act === "dlone" && files[0]) { download(cbFlat(files[0].name), files[0].code, cbMime(files[0].name)); toast("Download gestartet: " + cbFlat(files[0].name)); }
+  else if (act === "prevmain") { const m = files.find(x => /^index\.html?$/i.test(x.name)) || files.find(x => /\.(html?|svg)$/i.test(x.name)); if (m) openPreview(m, files); }
+  else if (act === "zip" && files.length) {
+    download("timmefy-code-" + new Date().toISOString().slice(0, 10) + ".zip", makeZip(files.map(x => ({ name: cbSafe(x.name), data: x.code }))), "application/zip");
+    toast(files.length + " Dateien als ZIP heruntergeladen.");
+  }
+});
+
+/* ---------- Markdown (minimal, escaped) ---------- */
+function md(src, streaming){
+  const blocks = [], used = new Set(), files = [];
+  const keep = h => { blocks.push(h); return `\u0000${blocks.length-1}\u0000`; };
+  const box = (info, code, open, before) => {
+    const x = cbMeta(info, code, before, used);
+    if (x.isFile && !x.strip) { const f0 = unesc(code.split("\n")[0]).trim(); if (f0 && f0.toLowerCase() === x.name.split("/").pop().toLowerCase()) x.strip = true; }
+    if (x.strip) code = code.replace(/^[^\n]*\n?/, "");
+    if (!open && x.isFile) files.push(x);
+    return keep(cbBoxHtml(x, code, open));
+  };
+  let t = esc(src).replace(/```([^\n`]*)\n([\s\S]*?)```/g, (m, i, c, o, s) => box(i, c.replace(/\n$/, ""), false, s.slice(0, o)));
+  t = t.replace(/```([^\n`]*)\n([\s\S]*)$/, (m, i, c, o, s) => box(i, c, true, s.slice(0, o)));
+  t = t.replace(/```([^`\n]+)```/g, (m, c) => keep(`<pre><code>${c}</code></pre>`));
+  t = t.replace(/```[^\n`]*$/, "");
+  t = t.replace(/`([^`\n]+)`/g, "<code>$1</code>")
+       .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
+       .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>")
+       .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  let out = "", list = null, m;
+  const close = () => { if (list) { out += `</${list}>`; list = null; } };
+  for (const ln of t.split("\n")) {
+    if ((m = ln.match(/^\s*[-*•]\s+(.*)/))) { if (list !== "ul") { close(); out += "<ul>"; list = "ul"; } out += `<li>${m[1]}</li>`; }
+    else if ((m = ln.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== "ol") { close(); out += "<ol>"; list = "ol"; } out += `<li>${m[1]}</li>`; }
+    else if ((m = ln.match(/^#{1,4}\s+(.*)/))) { close(); out += `<h4>${m[1]}</h4>`; }
+    else if (!ln.trim()) close();
+    else if (/^\u0000\d+\u0000$/.test(ln.trim())) { close(); out += ln.trim(); }
+    else { close(); out += `<p>${ln}</p>`; }
+  }
+  close();
+  if (!streaming && files.length) out += cbFooter(files);
+  return out.replace(/\u0000(\d+)\u0000/g, (m, i) => blocks[i]);
+}
+const stripActions = s => s.replace(/<think>[\s\S]*?(<\/think>|$)/g, "").replace(/```timmefy[\s\S]*?```/g, "").replace(/```timmefy[\s\S]*$/, "").trim();
+const plainSpeech = s => stripActions(s).replace(/```[\s\S]*?```/g, " ").replace(/[*_`#>]/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\s+/g, " ").trim();
+
+/* ---------- Badges & Mini-Dashboard ---------- */
+function updateBadges(){
+  const openTodos = S.todos.filter(t => !t.done).length;
+  const upcomingEv = S.events.filter(e => new Date(e.end || e.start) >= new Date()).length;
+  $("#cnt-notes").textContent = S.notes.length;
+  $("#cnt-todos").textContent = openTodos;
+  $("#cnt-cal").textContent = upcomingEv;
+  $("#cnt-links").textContent = S.links.length;
+  $("#cnt-mail").textContent = S.drafts.length;
+  $("#wsCount").textContent = S.notes.length + openTodos + upcomingEv;
+
+  const mdEl = $("#miniDash");
+  if (mdEl) {
+    const nextEv = [...S.events].filter(e => new Date(e.end || e.start) >= new Date()).sort((a, b) => new Date(a.start) - new Date(b.start))[0];
+    mdEl.innerHTML = `
+      <div class="mini-dash-row" data-go="todos"><span>Offene Aufgaben</span><b>${openTodos}</b></div>
+      <div class="mini-dash-row" data-go="notes"><span>Lokale Notizen</span><b>${S.notes.length}</b></div>
+      <div class="mini-dash-row" data-go="cal"><span>${nextEv ? "Nächster: " + esc(nextEv.title.slice(0, 16)) : "Termine"}</span><b>${upcomingEv}</b></div>
+    `;
+    mdEl.querySelectorAll("[data-go]").forEach(r => r.onclick = () => { tab = r.dataset.go; openTools(); });
+  }
+}
+
+/* ---------- Chat-Liste & Thread ---------- */
+function renderList(){
+  const el = $("#chatList"); el.innerHTML = "";
+  if (!S.chats.length && !S.projects.length) { el.innerHTML = '<p class="hint">Noch keine Chats. Stell Timmefy deine erste Frage.</p>'; return; }
+  const item = c => {
+    const d = document.createElement("div");
+    d.className = "chat-item" + (c.id === S.active ? " on" : "");
+    d.innerHTML = `<span class="t"></span><button class="del" title="Chat löschen" aria-label="Chat löschen">${ic("trash", 16)}</button>`;
+    d.querySelector(".t").textContent = c.title;
+    d.onclick = () => { if (busy) return; S.active = c.id; save(); renderAll(); closeSide(); };
+    d.querySelector(".del").onclick = e => { e.stopPropagation(); if (busy) return; S.chats = S.chats.filter(x => x.id !== c.id); if (S.active === c.id) S.active = null; save(); renderAll(); };
+    return d;
+  };
+  const sorted = [...S.chats].sort((a, b) => b.updated - a.updated);
+  S.projects.forEach(pr => {
+    const g = document.createElement("div"); g.className = "proj";
+    const h = document.createElement("div"); h.className = "proj-h";
+    h.innerHTML = `<span class="t"></span><button data-a="add" title="Neuer Chat im Projekt">+</button><button data-a="edit" title="Name &amp; Anweisungen">✎</button><button data-a="del" title="Projekt löschen">${ic("trash", 15)}</button>`;
+    h.querySelector(".t").textContent = (pr.closed ? "▸ " : "▾ ") + pr.name;
+    h.onclick = e => {
+      if (busy) return;
+      const a = e.target.closest("button")?.dataset.a;
+      if (a === "add") { S.active = null; nextPid = pr.id; pr.closed = false; save(); renderAll(); closeSide(); $("#input").focus(); }
+      else if (a === "edit") { const n = prompt("Projektname:", pr.name); if (n === null) return; const i = prompt("Anweisungen für alle Chats im Projekt (optional):", pr.instr || ""); pr.name = n.trim() || pr.name; if (i !== null) pr.instr = i.trim(); save(); renderList(); }
+      else if (a === "del") { if (confirm(`Projekt „${pr.name}“ löschen? Die Chats bleiben erhalten.`)) { S.chats.forEach(c => { if (c.pid === pr.id) delete c.pid; }); S.projects = S.projects.filter(x => x !== pr); save(); renderList(); } }
+      else { pr.closed = !pr.closed; save(); renderList(); }
+    };
+    g.append(h);
+    if (!pr.closed) sorted.filter(c => c.pid === pr.id).forEach(c => { const d = item(c); d.classList.add("in"); g.append(d); });
+    el.append(g);
+  });
+  sorted.filter(c => !c.pid || !S.projects.some(p => p.id === c.pid)).forEach(c => el.append(item(c)));
+}
+const SUGS = [
+  "Gib mir mein Briefing für heute",
+  "Erstelle eine Aufgabe: Steuerunterlagen sortieren",
+  "Stell einen Fokus-Timer auf 25 Minuten",
+  "Notiere: Geschenkideen für Geburtstag"
+];
+function renderThread(){
+  const th = $("#thread"); th.innerHTML = "";
+  const c = chat();
+  $("#title").textContent = c ? c.title : (nextPid && S.projects.find(p => p.id === nextPid) ? "Neuer Chat in " + S.projects.find(p => p.id === nextPid).name : "Neuer Chat");
+  if (!c || !c.messages.length) {
+    const p0 = curProv(), ready = p0 && (p0.key || p0.nokey);
+    const e = document.createElement("div"); e.className = "empty";
+    e.innerHTML = `<div class="bigorb" id="bigorb"></div><h2>Hi${S.settings.name ? ", " + esc(S.settings.name) : ""}, ich bin <b>Timmefy</b></h2>
+      <p>${ready ? "Dein persönlicher Workspace: Frag mich alles, verwalte Notizen, Aufgaben, Termine, Links &amp; Timer lokal an einem Ort." : "Hinterlege zuerst den API-Key für einen KI-Anbieter, dann kann es losgehen."}</p>
+      <div class="sugs"></div>`;
+    const sg = e.querySelector(".sugs");
+    if (!ready) { const b = document.createElement("button"); b.textContent = "API-Key hinterlegen"; b.onclick = openSettings; sg.append(b); }
+    else SUGS.forEach(s => { const b = document.createElement("button"); b.textContent = s; b.onclick = () => send(s); sg.append(b); });
+    th.append(e); return;
+  }
+  c.messages.forEach(m => th.append(msgEl(m)));
+  scrollDown(true);
+}
+function msgEl(m, streaming){
+  const d = document.createElement("div"); d.className = "msg " + m.role;
+  d.innerHTML = `<div class="av"></div><div class="body"><div class="bubble"></div><div class="extras"></div></div>`;
+  fillMsg(d, m, streaming); return d;
+}
+function fillMsg(d, m, streaming){
+  const b = d.querySelector(".bubble");
+  if (m.role === "user") {
+    b.textContent = m.content;
+    if (m.img) { const i = document.createElement("img"); i.className = "shot"; i.alt = "Gesendetes Bild"; i.src = m.img; b.prepend(i); }
+  } else {
+    const txt = stripActions(m.content || "");
+    b.innerHTML = txt ? md(txt, streaming) : (streaming ? '<span class="dots"><i></i><i></i><i></i></span>' : "");
+    b.hidden = !txt && !streaming;
+    if (m.gen) { const im = document.createElement("img"); im.className = "genimg"; im.alt = "Generiertes Bild"; im.src = m.gen; b.append(im); b.hidden = false; }
+  }
+  const ex = d.querySelector(".extras"); ex.innerHTML = "";
+  (m.actions || []).forEach(a => {
+    const el = document.createElement("span"); el.className = "chip";
+    el.innerHTML = ic(a.icon || "check", 16) + "<span></span>"; el.querySelector("span").textContent = a.label; ex.append(el);
+    if (a.openTab) {
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "chip link";
+      btn.innerHTML = ic("link", 15) + "<span>Im Workspace öffnen</span>";
+      btn.onclick = () => { tab = a.openTab; openTools(); };
+      ex.append(btn);
+    }
+    if (a.href) { const l = document.createElement("a"); l.className = "chip link"; l.href = a.href; l.target = "_blank"; l.rel = "noopener"; l.innerHTML = ic("ext", 16) + "<span>" + esc(a.hrefLabel || "Öffnen") + "</span>"; ex.append(l); }
+  });
+  if (m.gen && m.gen.startsWith("data:")) {
+    const sv = document.createElement("button"); sv.type = "button"; sv.className = "chip link";
+    sv.innerHTML = ic("down", 16) + "<span>Bild speichern</span>";
+    sv.onclick = async () => { const bl = await (await fetch(m.gen)).blob(); download("timmefy-bild.jpg", bl, "image/jpeg"); };
+    ex.append(sv);
+  }
+  if (m.role === "assistant" && !streaming && m.content && !m.content.startsWith("**Fehler:**")) {
+    const sp = document.createElement("button"); sp.type = "button"; sp.className = "chip link spk";
+    sp.innerHTML = ic("vol", 16) + "<span>" + (speaking ? "Stopp" : "Vorlesen") + "</span>";
+    sp.onclick = () => speaking ? stopSpeak() : speak(plainSpeech(m.content));
+    ex.append(sp);
+  }
+}
+function scrollDown(instant){ const s = $("#scroll"); s.style.scrollBehavior = instant ? "auto" : "smooth"; s.scrollTop = s.scrollHeight; }
+function renderAll(){ renderList(); renderThread(); renderProvider(); updateBadges(); }
+function renderProvider(){
+  const s = $("#provSel"); s.innerHTML = "";
+  S.providers.forEach(p => { const o = document.createElement("option"); o.value = p.id; o.textContent = p.name; s.append(o); });
+  s.value = curProv().id; s.title = "Modell: " + (curProv().model || "noch keins gewählt");
+}
+
+/* ---------- System-Prompt & Erweiterte Aktionen ---------- */
+function sysPrompt(voice){
+  const F = "```", now = new Date(), st = S.settings;
+  const notes = S.notes.slice(0, 15).map(n => `- ${n.title}${n.tag ? " [" + n.tag + "]" : ""}: ${(n.text || "").slice(0, 180)}`).join("\n") || "(keine)";
+  const todos = S.todos.filter(t => !t.done).slice(0, 15).map(t => `- [${t.prio || "normal"}] ${t.title}${t.due ? " (bis " + t.due + ")" : ""}`).join("\n") || "(keine)";
+  const ev = S.events.filter(e => new Date(e.end || e.start) >= now).sort((a, b) => new Date(a.start) - new Date(b.start)).slice(0, 15)
+    .map(e => `- ${e.title}: ${e.start}${e.end ? " bis " + e.end : ""}`).join("\n") || "(keine)";
+  const links = S.links.slice(0, 12).map(l => `- ${l.title}: ${l.url}`).join("\n") || "(keine)";
+  return `Du bist Timmefy AI, die persönliche All-in-One-Zentrale${st.name ? " von " + st.name : ""}. Antworte in der Sprache des Nutzers (Standard: Deutsch), klar, hilfreich und ohne Floskeln.${voice ? " Die Frage kam per Sprache: Antworte in höchstens 3 kurzen Sätzen ohne Markdown, Listen oder Sonderzeichen." : ""}
+Aktuelle Zeit: ${now.toLocaleString("de-DE", {dateStyle:"full", timeStyle:"short"})} (lokal ${fmtLocal(now)}).
+Wenn der Nutzer ein Bild oder Kamerabild sendet, schau es dir genau an und nutze es für die Antwort.
+Du verwaltest den lokalen Workspace des Nutzers (Notizen, Aufgaben, Kalender, E-Mail-Entwürfe, Web-Hub & Timer) und kannst Aktionen auslösen. Hänge dafür ans Ende deiner Antwort einen Block genau in dieser Form an:
+${F}timmefy
+{"type":"note.add","title":"Titel","text":"Inhalt","tag":"Optional"}
+${F}
+Erlaubte Typen:
+- note.add (title, text, optional tag)
+- todo.add (title, optional prio: "high"|"normal"|"low", optional due: "YYYY-MM-DD")
+- todo.done (title: Teil des Aufgabentitels zum Abhaken)
+- event.add (title, start, optional end und notes; Zeiten im Format YYYY-MM-DDTHH:mm)
+- email.draft (to, subject, body)
+- bookmark.add (title, url, optional cat)
+- timer.start (minutes: Zahl, optional label: Text)
+Pro Block ein JSON-Objekt, mehrere Blöcke sind erlaubt. Löse Aktionen nur aus, wenn der Nutzer es möchte oder impliziert, und bestätige sie kurz. E-Mails werden nie automatisch gesendet, nur als Entwurf vorbereitet.
+
+Wenn du Code schreibst: Setze ihn immer in Code-Blöcke und nenne den Dateinamen direkt hinter der Sprache, z. B. ${F}html index.html. Jede Datei bekommt einen eigenen Block mit Dateinamen (Pfade wie src/app.js sind erlaubt) und wird immer komplett ausgegeben. Kleine Web-Projekte (Seite, Spiel, Tool) schreibst du wenn möglich als eine einzige index.html mit eingebautem CSS und JavaScript, dann funktioniert die Vorschau sofort. Der Chat bietet unter dem Code automatisch Kopieren, Download (bei mehreren Dateien als ZIP) und Vorschau an – erwähne das nicht extra.
+
+Webseiten öffnen: Will der Nutzer eine Webseite öffnen (z. B. „öffne YouTube“ oder „zeig mir das letzte Video von …“), hänge ${F}timmefy
+{"type":"web.open","url":"https://…"}
+${F} an. Nimm die direkteste bekannte URL; für Suchen z. B. https://www.google.com/search?q=… oder https://www.youtube.com/results?search_query=…; für den neuesten Upload eines YouTube-Kanals https://www.youtube.com/@KANALNAME/videos (neueste Videos stehen dort zuerst). Du kannst selbst nichts abspielen und die Seite nicht sehen – sag ehrlich, was geöffnet wird.
+Bilder: Will der Nutzer ein Bild erzeugen, hänge ${F}timmefy
+{"type":"image.generate","prompt":"detaillierte englische Bildbeschreibung"}
+${F} an.
+
+Aktuelle lokale Daten des Nutzers:
+Notizen:
+${notes}
+Offene Aufgaben:
+${todos}
+Kommende Termine:
+${ev}
+Gespeicherte Web-Links:
+${links}` + projectCtx();
+}
+function runActions(text){
+  const out = [], re = /```timmefy\s*([\s\S]*?)```/g; let m;
+  while ((m = re.exec(text))) {
+    let a; try { a = JSON.parse(m[1].trim()); } catch { continue; }
+    if (a.type === "note.add" && (a.title || a.text)) {
+      S.notes.unshift({ id: uid(), title: String(a.title || "Notiz"), text: String(a.text || ""), tag: String(a.tag || ""), pin: false, ts: Date.now() });
+      out.push({ icon: "note", label: "Lokal notiert: " + (a.title || "Notiz"), openTab: "notes" });
+    } else if (a.type === "todo.add" && a.title) {
+      S.todos.unshift({ id: uid(), title: String(a.title), prio: ["high","normal","low"].includes(a.prio) ? a.prio : "normal", due: String(a.due || ""), done: false, ts: Date.now() });
+      out.push({ icon: "todo", label: "Aufgabe erstellt: " + a.title, openTab: "todos" });
+    } else if (a.type === "todo.done" && a.title) {
+      const q = String(a.title).toLowerCase();
+      const hit = S.todos.find(t => !t.done && t.title.toLowerCase().includes(q));
+      if (hit) { hit.done = true; out.push({ icon: "check", label: "Erledigt: " + hit.title, openTab: "todos" }); }
+    } else if (a.type === "event.add" && a.title && a.start) {
+      const s = new Date(a.start); if (isNaN(s)) continue;
+      let e = a.end ? new Date(a.end) : null; if (e && isNaN(e)) e = null;
+      const ev = { id: uid(), title: String(a.title), start: fmtLocal(s), end: e ? fmtLocal(e) : "", notes: String(a.notes || "") };
+      S.events.push(ev);
+      out.push({ icon: "cal", label: `Lokal im Kalender: ${ev.title} (${fmtNice(ev.start)})`, openTab: "cal", href: gcalUrl(ev), hrefLabel: "Zusätzlich zu Google" });
+    } else if (a.type === "email.draft" && (a.subject || a.body)) {
+      const d = { id: uid(), to: String(a.to || ""), subject: String(a.subject || ""), body: String(a.body || ""), ts: Date.now() };
+      S.drafts.unshift(d);
+      out.push({ icon: "mail", label: "E-Mail-Entwurf: " + (d.subject || "(ohne Betreff)"), openTab: "mail", href: mailtoUrl(d), hrefLabel: "Mail-App" });
+    } else if (a.type === "bookmark.add" && a.title && a.url) {
+      const u = /^https?:\/\//i.test(a.url) ? a.url : "https://" + a.url;
+      S.links.unshift({ id: uid(), title: String(a.title), url: u, cat: String(a.cat || "Allgemein") });
+      out.push({ icon: "globe", label: "Im Web-Hub gespeichert: " + a.title, openTab: "links" });
+    } else if (a.type === "timer.start" && a.minutes) {
+      const mins = Math.max(0.1, Math.min(240, Number(a.minutes) || 5));
+      startTimer(mins * 60, a.label || `${mins} Min. Timer`);
+      out.push({ icon: "clock", label: `Timer gestartet: ${mins} Min.${a.label ? " (" + a.label + ")" : ""}`, openTab: "tools" });
+    } else if (a.type === "web.open" && a.url) {
+      const u = /^https?:\/\//i.test(a.url) ? String(a.url) : "https://" + String(a.url).replace(/^\/+/, "");
+      let host; try { host = new URL(u).hostname.replace(/^www\./, ""); } catch { continue; }
+      out.push({ icon: "ext", label: "Webseite: " + host, href: u, hrefLabel: "Öffnen" }); pendingOpen.push(u);
+    } else if (a.type === "image.generate" && a.prompt) {
+      out.push({ icon: "camera", label: "Bild wird erstellt: " + String(a.prompt).slice(0, 50) }); pendingGen.push(String(a.prompt));
+    }
+  }
+  return out;
+}
+const gcalUrl = e => { const s = new Date(e.start), en = e.end ? new Date(e.end) : new Date(s.getTime() + 3600000);
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(e.title) + "&dates=" + gDate(s) + "/" + gDate(en) + "&details=" + encodeURIComponent(e.notes || ""); };
+const mailtoUrl = d => "mailto:" + encodeURIComponent(d.to) + "?subject=" + encodeURIComponent(d.subject) + "&body=" + encodeURIComponent(d.body);
+const gmailUrl = d => "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(d.to) + "&su=" + encodeURIComponent(d.subject) + "&body=" + encodeURIComponent(d.body);
+
+/* ---------- Integrierter Fokus-Timer ---------- */
+let timerEnd = 0, timerTotal = 1500, timerLeft = 1500, timerLabel = "Fokus-Session", timerIv = null;
+function beep(){
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.25, 0.5].forEach(delay => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.18, ctx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.2);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime + delay); o.stop(ctx.currentTime + delay + 0.22);
+    });
+  } catch {}
+}
+function fmtSec(sec){ const m = Math.floor(sec / 60), s = Math.floor(sec % 60); return `${pad(m)}:${pad(s)}`; }
+function startTimer(sec, label = "Fokus-Session"){
+  clearInterval(timerIv);
+  timerTotal = sec; timerLeft = sec; timerLabel = label; timerEnd = Date.now() + sec * 1000;
+  if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {});
+  tickTimer();
+  timerIv = setInterval(tickTimer, 500);
+}
+function stopTimer(){ clearInterval(timerIv); timerIv = null; timerEnd = 0; $("#topTimer").hidden = true; if (tab === "tools" && !$("#drawer").hidden) renderToolsTab(); }
+function tickTimer(){
+  if (!timerEnd) return;
+  timerLeft = Math.max(0, Math.ceil((timerEnd - Date.now()) / 1000));
+  const tp = $("#topTimer");
+  tp.hidden = false;
+  tp.innerHTML = `${ic("clock", 14)} ${fmtSec(timerLeft)}`;
+  const big = $("#timerDisplay");
+  if (big) big.textContent = fmtSec(timerLeft);
+  if (timerLeft <= 0) {
+    clearInterval(timerIv); timerIv = null; timerEnd = 0; tp.hidden = true;
+    beep(); toast("⏰ Timer abgelaufen: " + timerLabel);
+    if ("Notification" in window && Notification.permission === "granted") new Notification("Timmefy AI – Timer abgelaufen", { body: timerLabel });
+    if (tab === "tools" && !$("#drawer").hidden) renderToolsTab();
+  }
+}
+
+/* ---------- KI-Aufrufe ---------- */
+async function readSSE(res, onData, signal){
+  const r = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+  const onAbort = () => { try { r.cancel(); } catch {} };
+  if (signal) { if (signal.aborted) onAbort(); else signal.addEventListener("abort", onAbort, { once: true }); }
+  for (;;) {
+    if (signal?.aborted) throw new DOMException("Abgebrochen", "AbortError");
+    const { done, value } = await r.read(); if (done) break;
+    buf += dec.decode(value, { stream: true }); let i;
+    while ((i = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if (line.startsWith("data:")) { const d = line.slice(5).trim(); if (d && d !== "[DONE]") { try { onData(JSON.parse(d)); } catch {} } }
+    }
+  }
+}
+async function httpError(res){
+  let msg = "HTTP " + res.status;
+  try { const j = await res.json(); msg = (typeof j.error === "string" ? j.error : j.error?.message) || j.message || msg; } catch {}
+  return new Error(msg);
+}
+const netErr = e => e instanceof TypeError ? new Error("Verbindung fehlgeschlagen – Adresse, Internet oder CORS-Sperre des Anbieters prüfen.") : e;
+function cleanHist(h){
+  const out = [];
+  h.forEach(m => {
+    if (m.role === "assistant" && (!m.content || m.content.startsWith("**Fehler:**") || m.content === "(abgebrochen)")) return;
+    const prev = out[out.length - 1];
+    if (prev && prev.role === m.role) { prev.content += "\n\n" + m.content; if (m.img) prev.img = m.img; }
+    else out.push({ role: m.role, content: m.content, img: m.img });
+  });
+  while (out.length && out[0].role !== "user") out.shift();
+  return out;
+}
+async function callAI(p, hist, signal, onText, voice){
+  const h = cleanHist(hist), sys = sysPrompt(voice), last = h.length - 1;
+  const model = (h[last].img && p.vision) ? p.vision : p.model;
+  const base = (p.base || "").replace(/\/+$/, "");
+  let url, headers = { "Content-Type": "application/json" }, body, pick;
+  if (p.type === "gemini") {
+    url = `${base}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`; headers["x-goog-api-key"] = p.key;
+    body = { systemInstruction: { parts: [{ text: sys }] }, contents: h.map((m, i) => {
+      const parts = [{ text: m.content }];
+      if (m.img && i === last) parts.push({ inline_data: { mime_type: "image/jpeg", data: m.img.split(",")[1] } });
+      else if (m.img) parts[0].text = "[Bild gesendet] " + m.content;
+      return { role: m.role === "assistant" ? "model" : "user", parts };
+    }) };
+    pick = j => (j.candidates?.[0]?.content?.parts || []).map(x => x.text || "").join("");
+  } else if (p.type === "anthropic") {
+    url = base + "/messages";
+    Object.assign(headers, { "x-api-key": p.key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" });
+    body = { model, max_tokens: 4096, stream: true, system: sys, messages: h.map((m, i) => (m.img && i === last)
+      ? { role: m.role, content: [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: m.img.split(",")[1] } }, { type: "text", text: m.content }] }
+      : { role: m.role, content: (m.img ? "[Bild gesendet] " : "") + m.content }) };
+    pick = j => j.type === "content_block_delta" ? (j.delta?.text || "") : "";
+  } else {
+    url = base + "/chat/completions"; if (p.key) headers.Authorization = "Bearer " + p.key;
+    body = { model, stream: true, messages: [{ role: "system", content: sys }, ...h.map((m, i) => (m.img && i === last)
+      ? { role: m.role, content: [{ type: "text", text: m.content }, { type: "image_url", image_url: { url: m.img } }] }
+      : { role: m.role, content: (m.img ? "[Bild gesendet] " : "") + m.content })] };
+    pick = j => j.choices?.[0]?.delta?.content || "";
+  }
+  let res; try { res = await fetch(url, { method: "POST", headers, body: JSON.stringify(body) }); } catch (e) { throw netErr(e); }
+  if (!res.ok) throw await httpError(res);
+  let full = ""; await readSSE(res, j => { const d = pick(j); if (d) { full += d; onText(full); } }, signal);
+  return full;
+}
+async function fetchModels(p){
+  const base = p.base.replace(/\/+$/, ""); let url, headers = {};
+  if (p.type === "gemini") { url = base + "/models?pageSize=200"; headers["x-goog-api-key"] = p.key; }
+  else if (p.type === "anthropic") { url = base + "/models?limit=100"; headers = { "x-api-key": p.key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }; }
+  else { url = base + "/models"; if (p.key) headers.Authorization = "Bearer " + p.key; }
+  let res; try { res = await fetch(url, { headers }); } catch (e) { throw netErr(e); }
+  if (!res.ok) throw await httpError(res);
+  const j = await res.json();
+  const ids = p.type === "gemini"
+    ? (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent")).map(m => m.name.replace(/^models\//, ""))
+    : (j.data || j.models || []).map(m => m.id || m.name).filter(Boolean);
+  return ids.sort();
+}
+
+/* ---------- Senden ---------- */
+let busy = false, abortC = null, pendingImg = null;
+function setBusy(b){
+  busy = b;
+  $("#sendBtn").innerHTML = b ? ic("stop") : ic("send");
+  $("#sendBtn").title = b ? "Stoppen" : "Senden";
+  $("#bigorb")?.classList.toggle("listen", b);
+}
+async function send(text, opt = {}){
+  if (busy) return;
+  text = (text || "").trim();
+  const st = S.settings;
+  if (!text && !pendingImg) return;
+  if (/^\/(bild|image|img)\s+\S/i.test(text)) { $("#input").value = ""; autosize(); return genToChat(text.replace(/^\/\w+\s+/, "")); }
+  const p = curProv();
+  if (!p || (!p.key && !p.nokey)) { toast(`Bitte zuerst den API-Key für ${p ? p.name : "einen Anbieter"} hinterlegen.`); openSettings(p?.id); return; }
+  if (!p.model) { toast("Bitte in den Einstellungen ein Modell wählen (Button „Modelle laden“)."); openSettings(p.id); return; }
+  if (speaking) stopSpeak();
+  let c = chat();
+  if (!c) { c = { id: uid(), title: "Neuer Chat", created: Date.now(), updated: Date.now(), messages: [] }; S.chats.push(c); S.active = c.id; if (nextPid) c.pid = nextPid; nextPid = null; }
+  let img = pendingImg; clearPending();
+  if (!img && st.sendCam && camStream) img = grabFrame();
+  const um = { role: "user", content: text || "Was siehst du auf diesem Bild?" };
+  if (img) um.img = img;
+  c.messages.push(um);
+  if (c.title === "Neuer Chat") c.title = um.content.slice(0, 44);
+  const bot = { role: "assistant", content: "" }; c.messages.push(bot); c.updated = Date.now();
+  save(); renderList(); renderThread();
+  const th = $("#thread"), el = th.lastElementChild; fillMsg(el, bot, true); scrollDown();
+  $("#input").value = ""; autosize();
+  setBusy(true); abortC = new AbortController();
+  if (opt.voice) pauseRec();
+  const hist = c.messages.slice(0, -1).slice(-30);
+  try {
+    const full = await callAI(p, hist, abortC.signal, t => { bot.content = t; fillMsg(el, bot, true); scrollDown(); }, !!opt.voice);
+    bot.content = full;
+  } catch (e) {
+    if (e.name === "AbortError") { bot.content = bot.content || "(abgebrochen)"; }
+    else { bot.content = (bot.content ? bot.content + "\n\n" : "") + "**Fehler:** " + e.message; }
+  }
+  const actions = runActions(bot.content);
+  if (actions.length) bot.actions = actions;
+  bot.content = stripActions(bot.content) || (actions.length ? "Im lokalen Workspace gespeichert." : "");
+  c.updated = Date.now(); save(); fillMsg(el, bot, false); renderList(); refreshTools();
+  setBusy(false); abortC = null; scrollDown();
+  if (pendingOpen.length) { const u = pendingOpen.pop(); pendingOpen.length = 0; const w = window.open(u, "_blank"); if (w) w.opener = null; else toast("Der Browser hat das automatische Öffnen blockiert – tippe in der Antwort auf „Öffnen“."); }
+  for (const pr of pendingGen.splice(0)) await genToChat(pr);
+  if (opt.voice || st.tts) speak(plainSpeech(bot.content)); else resumeRec();
+}
+
+/* ---------- Sprachausgabe ---------- */
+let speaking = false, speakId = 0;
+const voiceScore = v => { const n = v.name.toLowerCase(); return (/natural|neural/.test(n) ? 4 : 0) + (/online/.test(n) ? 2 : 0) + (/google/.test(n) ? 2 : 0) + (/siri|premium|enhanced/.test(n) ? 3 : 0) + (v.localService ? 0 : 1); };
+const normLang = l => l.replace("_", "-");
+const langVoices = lang => ("speechSynthesis" in window ? speechSynthesis.getVoices() : [])
+  .filter(v => normLang(v.lang).toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()))
+  .sort((a, b) => voiceScore(b) - voiceScore(a) || a.name.localeCompare(b.name));
+function pickVoice(lang, uri){
+  const L = langVoices(lang);
+  return L.find(v => v.voiceURI === uri) || L.find(v => normLang(v.lang) === lang) || L[0];
+}
+function setSpeaking(b){
+  speaking = b; $("#stopSpeakBtn").hidden = !b;
+  document.querySelectorAll(".spk span").forEach(s => s.textContent = b ? "Stopp" : "Vorlesen");
+}
+function speak(text, o = {}){
+  return new Promise(res => {
+    if (!text || !("speechSynthesis" in window)) { resumeRec(); return res(); }
+    const id = ++speakId; pauseRec(); speechSynthesis.cancel(); setSpeaking(true);
+    const parts = text.match(/[^.!?\n]+[.!?]*/g) || [text];
+    const chunks = []; let cur = "";
+    parts.forEach(p => { if ((cur + p).length > 180) { if (cur) chunks.push(cur); cur = p; } else cur += p; });
+    if (cur) chunks.push(cur);
+    const lang = o.lang || S.settings.lang, v = pickVoice(lang, o.voiceURI ?? S.settings.voiceURI), rate = o.rate ?? S.settings.rate;
+    const done = () => { if (id !== speakId || !speaking) return; setSpeaking(false); resumeRec(); res(); };
+    chunks.forEach((c, i) => {
+      const u = new SpeechSynthesisUtterance(c.trim()); u.lang = v ? v.lang : lang; if (v) u.voice = v; u.rate = rate;
+      if (i === chunks.length - 1) { u.onend = done; u.onerror = done; }
+      speechSynthesis.speak(u);
+    });
+  });
+}
+function stopSpeak(){
+  if (!("speechSynthesis" in window)) return;
+  speakId++; speechSynthesis.cancel(); setSpeaking(false); resumeRec();
+}
+
+/* ---------- Spracherkennung & Wake-Word ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, wantListen = false, paused = false, mode = "off", askTimer = null, wakeOn = false;
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const skel = w => norm(w).replace(/ph|v/g, "f").replace(/th|d/g, "t").replace(/[aeiouyh]/g, "").replace(/[^a-z]/g, "").replace(/(.)\1+/g, "$1");
+const GREET = new Set(["hey", "hei", "hai", "hallo", "hi", "hej", "he", "ok", "okay"]);
+function findWake(text){
+  const toks = [...text.matchAll(/[\p{L}\p{N}]+/gu)].map(m => ({ w: m[0], s: m.index, e: m.index + m[0].length }));
+  const extra = (S.settings.wakeExtra || "").split(",").map(x => norm(x).replace(/[^a-z0-9]/g, "")).filter(Boolean);
+  for (let i = 0; i < toks.length; i++) {
+    for (let n = 1; n <= 3 && i + n <= toks.length; n++) {
+      const joined = toks.slice(i, i + n).map(t => t.w).join("");
+      const greeted = n === 1 && i > 0 && GREET.has(norm(toks[i - 1].w)) && skel(joined) === "tm";
+      if (greeted || /^t[mn]f$/.test(skel(joined)) || extra.includes(norm(joined).replace(/[^a-z0-9]/g, ""))) return { start: toks[i].s, end: toks[i + n - 1].e };
+    }
+  }
+  return null;
+}
+let heardT = null;
+function heard(t){ const ib = $("#interim"); ib.textContent = "Gehört: „" + t + "“ – kein Weckwort"; ib.hidden = false; clearTimeout(heardT); heardT = setTimeout(() => { ib.hidden = true; }, 3500); }
+function setMode(m){
+  mode = m;
+  const w = $("#wakeBtn"), mic = $("#micBtn"), s = $("#status");
+  w.classList.toggle("on", wakeOn); w.classList.toggle("live", wakeOn && m === "wake");
+  mic.classList.toggle("on", m === "ask"); mic.classList.toggle("live", m === "ask");
+  s.hidden = m === "off"; s.classList.toggle("hot", m === "ask");
+  s.textContent = m === "ask" ? "Ich höre zu …" : m === "wake" ? "Sag „Hey Timmefy“" : "";
+  $("#bigorb")?.classList.toggle("listen", m === "ask");
+  if (m === "off") $("#interim").hidden = true;
+}
+function startRec(){
+  if (!SR) { toast("Dieser Browser unterstützt keine Spracherkennung. Nutze Chrome, Edge oder Safari."); wantListen = false; wakeOn = false; setMode("off"); return false; }
+  if (rec) return true;
+  rec = new SR(); rec.lang = S.settings.lang; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 5;
+  rec.onresult = e => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const r = e.results[i];
+      if (r.isFinal) onFinal(Array.from(r, a => a.transcript)); else interim += r[0].transcript;
+    }
+    if (mode === "wake") { const hit = !!interim && !!findWake(interim), s = $("#status"); s.classList.toggle("hot", hit); s.textContent = hit ? "Timmefy hört zu …" : "Sag „Hey Timmefy“"; }
+    if (interim) { const ib = $("#interim"); ib.hidden = mode === "off"; ib.textContent = interim; }
+  };
+  rec.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { wantListen = false; wakeOn = false; setMode("off"); toast("Mikrofon-Zugriff wurde verweigert."); } };
+  rec.onend = () => { rec = null; if (wantListen && !paused) setTimeout(() => { if (!paused && wantListen && !rec) startRec(); }, 250); };
+  try { rec.start(); } catch {}
+  return true;
+}
+function stopRec(){ wantListen = false; clearTimeout(askTimer); const r = rec; rec = null; if (r) { try { r.abort(); } catch {} } }
+function pauseRec(){ paused = true; const r = rec; rec = null; if (r) { try { r.abort(); } catch {} } }
+function resumeRec(){ paused = false; if (wantListen && !rec) setTimeout(() => { if (!paused && wantListen && !rec) startRec(); }, 200); }
+function enterAsk(){
+  setMode("ask"); clearTimeout(askTimer);
+  askTimer = setTimeout(() => { if (mode === "ask") { setMode(wakeOn ? "wake" : "off"); if (!wakeOn) stopRec(); } }, 9000);
+}
+function onFinal(alts){
+  const first = (alts[0] || "").trim(); if (!first || busy) return;
+  $("#interim").hidden = true;
+  if (mode === "ask") { clearTimeout(askTimer); voiceSend(first); return; }
+  if (mode === "wake") {
+    $("#status").classList.remove("hot"); $("#status").textContent = "Sag „Hey Timmefy“";
+    for (const a of alts) {
+      const m = findWake(a); if (!m) continue;
+      const rest = a.slice(m.end).replace(/^[\s,.:;!?\-–]+/, "").trim();
+      if (rest.length > 2) voiceSend(rest); else enterAsk();
+      return;
+    }
+    heard(first);
+  }
+}
+function voiceSend(text){ setMode(wakeOn ? "wake" : "off"); if (!wakeOn) stopRec(); send(text, { voice: true }); }
+function toggleWake(){
+  if (wakeOn) { wakeOn = false; stopRec(); setMode("off"); toast("„Hey Timmefy“ ist aus."); return; }
+  wakeOn = true; wantListen = true; paused = false;
+  if (startRec()) { setMode("wake"); toast("„Hey Timmefy“ ist aktiv – lass diesen Tab geöffnet."); }
+}
+function toggleMic(){
+  if (mode === "ask") { setMode(wakeOn ? "wake" : "off"); if (!wakeOn) stopRec(); return; }
+  wantListen = true; paused = false; if (startRec()) enterAsk();
+}
+
+/* ---------- Kamera & Bilder ---------- */
+let camStream = null, facing = "user";
+async function camStart(){
+  if (!navigator.mediaDevices?.getUserMedia) { toast("Kamera wird hier nicht unterstützt – nutze das Büroklammer-Symbol."); return; }
+  try {
+    camStop(true);
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    const v = $("#video"); v.srcObject = camStream; await v.play();
+    $("#camPanel").hidden = false; $("#camBtn").classList.add("on"); $("#sendCam").checked = !!S.settings.sendCam;
+  } catch (e) { camStream = null; toast("Kamera nicht verfügbar: " + (e.name === "NotAllowedError" ? "Zugriff verweigert." : e.message)); }
+}
+function camStop(keepPanel){
+  if (camStream) camStream.getTracks().forEach(t => t.stop());
+  camStream = null; $("#video").srcObject = null;
+  if (!keepPanel) { $("#camPanel").hidden = true; $("#camBtn").classList.remove("on"); }
+}
+function drawScaled(src, w, h, max = 768){
+  const k = Math.min(1, max / Math.max(w, h)), c = document.createElement("canvas");
+  c.width = Math.round(w * k); c.height = Math.round(h * k);
+  c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.72);
+}
+function grabFrame(){ const v = $("#video"); return v.videoWidth ? drawScaled(v, v.videoWidth, v.videoHeight) : null; }
+function setPending(url){ pendingImg = url; $("#prevImg").src = url; $("#preview").hidden = false; }
+function clearPending(){ pendingImg = null; $("#preview").hidden = true; $("#prevImg").removeAttribute("src"); }
+function loadFile(f){
+  if (!f || !f.type.startsWith("image/")) return;
+  const fr = new FileReader();
+  fr.onload = () => { const im = new Image(); im.onload = () => setPending(drawScaled(im, im.naturalWidth, im.naturalHeight)); im.src = fr.result; };
+  fr.readAsDataURL(f);
+}
+
+/* ---------- Verbesserter Workspace & Verknüpfungen ---------- */
+let tab = "today", wsQuery = "";
+function download(name, data, type){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+function refreshTools(){ if (!$("#drawer").hidden) renderTab(); updateBadges(); }
+function renderTab(){
+  document.querySelectorAll("#dTabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  $("#dSearchWrap").hidden = ["tools", "extras", "sync"].includes(tab);
+  ({
+    today: renderToday,
+    notes: renderNotes,
+    todos: renderTodos,
+    cal: renderCal,
+    links: renderLinks,
+    mail: renderMail,
+    tools: renderToolsTab,
+    extras: renderExtras,
+    sync: renderSyncTab
+  })[tab]();
+}
+function card(html, cls = ""){ const d = document.createElement("div"); d.className = ("card " + cls).trim(); d.innerHTML = html; return d; }
+const matchQ = (...fields) => !wsQuery || fields.some(f => String(f || "").toLowerCase().includes(wsQuery));
+
+/* Tab 1: Heute-Dashboard */
+function renderToday(){
+  const b = $("#dbody"); b.innerHTML = "";
+  const now = new Date();
+  const todayEv = S.events.filter(e => isToday(e.start)).sort((a, b) => new Date(a.start) - new Date(b.start));
+  const openTodos = S.todos.filter(t => !t.done);
+  const pinnedNotes = S.notes.filter(n => n.pin);
+
+  const hero = card(`
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <div class="item-t" style="font-size:16px">${now.toLocaleDateString("de-DE", {weekday:"long", day:"2-digit", month:"long"})}</div>
+        <div class="item-m">${todayEv.length} Termine heute · ${openTodos.length} offene Aufgaben · ${S.notes.length} Notizen</div>
+      </div>
+      <button class="btn primary sm" id="tBrief">KI-Tagesbriefing</button>
+    </div>
+    <div class="row">
+      <button class="btn xs" data-jump="notes">+ Notiz</button>
+      <button class="btn xs" data-jump="todos">+ Aufgabe</button>
+      <button class="btn xs" data-jump="cal">+ Termin</button>
+      <button class="btn xs" data-jump="tools">${ic("clock", 14)} Fokus-Timer</button>
+    </div>
+  `);
+  hero.querySelector("#tBrief").onclick = () => {
+    closeTools();
+    send("Gib mir ein kurzes, strukturiertes Briefing für heute basierend auf meinen Terminen, offenen Aufgaben und Notizen.");
+  };
+  hero.querySelectorAll("[data-jump]").forEach(btn => btn.onclick = () => { tab = btn.dataset.jump; renderTab(); });
+  b.append(hero);
+
+  // Termine heute
+  const evCard = card(`<h5>Termine heute</h5>`);
+  const fEv = todayEv.filter(e => matchQ(e.title, e.notes));
+  if (!fEv.length) evCard.innerHTML += `<p class="hint" style="margin:0">Heute stehen keine Termine an.</p>`;
+  fEv.forEach(e => {
+    const r = document.createElement("div"); r.className = "row"; r.style.justifyContent = "space-between";
+    r.innerHTML = `<span><b>${esc(new Date(e.start).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}))}</b> ${esc(e.title)}</span><a class="btn xs" href="${gcalUrl(e)}" target="_blank" rel="noopener">Google</a>`;
+    evCard.append(r);
+  });
+  b.append(evCard);
+
+  // Wichtige Aufgaben
+  const tdCard = card(`<h5>Offene Aufgaben</h5>`);
+  const fTd = openTodos.filter(t => matchQ(t.title, t.due)).slice(0, 6);
+  if (!fTd.length) tdCard.innerHTML += `<p class="hint" style="margin:0">Alles erledigt! Keine offenen Aufgaben.</p>`;
+  fTd.forEach(t => {
+    const r = document.createElement("label"); r.className = "todo-row"; r.style.cursor = "pointer";
+    r.innerHTML = `<input type="checkbox" class="todo-chk"><span class="item-t" style="flex:1">${esc(t.title)}</span>${t.due ? `<span class="tag">${esc(t.due)}</span>` : ""}`;
+    r.querySelector("input").onchange = () => { t.done = true; save(); renderToday(); toast("Aufgabe erledigt!"); };
+    tdCard.append(r);
+  });
+  b.append(tdCard);
+
+  // Angepinnte Notizen
+  if (pinnedNotes.length) {
+    const pnCard = card(`<h5>Angepinnte Notizen</h5>`);
+    pinnedNotes.filter(n => matchQ(n.title, n.text, n.tag)).forEach(n => {
+      const r = document.createElement("div");
+      r.innerHTML = `<div class="item-t">${esc(n.title)}</div><div class="item-m">${esc(n.text.slice(0, 120))}</div>`;
+      pnCard.append(r);
+    });
+    b.append(pnCard);
+  }
+}
+
+/* Tab 2: Notizen (mit Tags, Pin, Suche & Export) */
+function renderNotes(){
+  const b = $("#dbody"); b.innerHTML = "";
+  const f = card(`<h5>Neue lokale Notiz</h5>
+    <div class="two">
+      <input class="field" id="nTitle" placeholder="Titel">
+      <input class="field" id="nTag" placeholder="Kategorie / Tag (z. B. Arbeit, Privat)">
+    </div>
+    <textarea class="field" id="nText" placeholder="Inhalt …"></textarea>
+    <div class="row"><button class="btn primary sm" id="nAdd">Lokal speichern</button><span style="flex:1"></span><button class="btn sm" id="nExp">${ic("down", 16)}Markdown</button></div>`);
+  b.append(f);
+  f.querySelector("#nAdd").onclick = () => {
+    const t = f.querySelector("#nTitle").value.trim(), x = f.querySelector("#nText").value.trim(), tag = f.querySelector("#nTag").value.trim();
+    if (!t && !x) return;
+    S.notes.unshift({ id: uid(), title: t || "Notiz", text: x, tag, pin: false, ts: Date.now() }); save(); renderNotes(); toast("Notiz lokal gespeichert.");
+  };
+  f.querySelector("#nExp").onclick = () => download("timmefy-notizen.md", S.notes.map(n => `# ${n.title}${n.tag ? " [" + n.tag + "]" : ""}\n\n${n.text}\n`).join("\n---\n\n") || "(leer)", "text/markdown");
+
+  const sorted = [...S.notes].sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.ts - a.ts).filter(n => matchQ(n.title, n.text, n.tag));
+  if (!sorted.length) b.append(Object.assign(document.createElement("p"), { className: "hint", textContent: wsQuery ? "Keine passenden Notizen gefunden." : "Noch keine Notizen. Sag Timmefy z. B.: „Merk dir die Einkaufsliste: Milch, Brot.“" }));
+  sorted.forEach(n => {
+    const c = card(`
+      <div class="row">
+        <input class="field" aria-label="Titel" style="flex:1;font-weight:600">
+        <input class="field" aria-label="Tag" placeholder="Tag" style="width:115px">
+        <button class="btn xs ${n.pin ? "primary" : ""}" data-a="pin" title="Oben anpinnen">${ic("pin", 14)}</button>
+      </div>
+      <textarea class="field" aria-label="Inhalt"></textarea>
+      <div class="row">
+        <button class="btn xs" data-a="ask">Mit KI bearbeiten</button>
+        <button class="btn xs" data-a="copy">${ic("copy", 14)} Kopieren</button>
+        <span style="flex:1"></span>
+        <button class="btn xs danger" data-a="del">${ic("trash", 14)}</button>
+      </div>`, n.pin ? "pinned" : "");
+    const [ti, tg] = c.querySelectorAll("input.field");
+    const tx = c.querySelector("textarea.field");
+    ti.value = n.title; tg.value = n.tag || ""; tx.value = n.text;
+    ti.onchange = () => { n.title = ti.value; save(); };
+    tg.onchange = () => { n.tag = tg.value.trim(); save(); };
+    tx.onchange = () => { n.text = tx.value; save(); };
+    c.querySelector('[data-a="pin"]').onclick = () => { n.pin = !n.pin; save(); renderNotes(); };
+    c.querySelector('[data-a="copy"]').onclick = () => copyText(`${n.title}\n${n.text}`);
+    c.querySelector('[data-a="del"]').onclick = () => { S.notes = S.notes.filter(x => x.id !== n.id); save(); renderNotes(); };
+    c.querySelector('[data-a="ask"]').onclick = () => { $("#input").value = `Hilf mir bei dieser Notiz „${n.title}“:\n${n.text}`; autosize(); closeTools(); $("#input").focus(); };
+    b.append(c);
+  });
+}
+
+/* Tab 3: Aufgaben / To-Dos */
+function renderTodos(){
+  const b = $("#dbody"); b.innerHTML = "";
+  const f = card(`<h5>Neue Aufgabe</h5>
+    <input class="field" id="tdTitle" placeholder="Was steht an?">
+    <div class="two">
+      <select class="field" id="tdPrio"><option value="normal">Priorität: Normal</option><option value="high">Priorität: Hoch</option><option value="low">Priorität: Niedrig</option></select>
+      <input class="field" type="date" id="tdDue" aria-label="Fälligkeitsdatum">
+    </div>
+    <div class="row">
+      <button class="btn primary sm" id="tdAdd">Aufgabe hinzufügen</button>
+      <span style="flex:1"></span>
+      <button class="btn sm" id="tdClearDone">Erledigte aufräumen</button>
+    </div>`);
+  b.append(f);
+  f.querySelector("#tdAdd").onclick = () => {
+    const title = f.querySelector("#tdTitle").value.trim(); if (!title) return;
+    S.todos.unshift({ id: uid(), title, prio: f.querySelector("#tdPrio").value, due: f.querySelector("#tdDue").value, done: false, ts: Date.now() });
+    save(); renderTodos();
+  };
+  f.querySelector("#tdClearDone").onclick = () => {
+    S.todos = S.todos.filter(t => !t.done); save(); renderTodos(); toast("Erledigte Aufgaben entfernt.");
+  };
+
+  const prioWeight = { high: 0, normal: 1, low: 2 };
+  const list = [...S.todos]
+    .sort((a, b) => (a.done === b.done ? 0 : a.done ? 1 : -1) || (prioWeight[a.prio] ?? 1) - (prioWeight[b.prio] ?? 1) || b.ts - a.ts)
+    .filter(t => matchQ(t.title, t.due));
+
+  if (!list.length) b.append(Object.assign(document.createElement("p"), { className: "hint", textContent: "Keine Aufgaben vorhanden. Sag Timmefy z. B.: „Erinnere mich daran, morgen Blumen zu kaufen.“" }));
+  list.forEach(t => {
+    const c = card(`
+      <div class="todo-row">
+        <input type="checkbox" class="todo-chk" ${t.done ? "checked" : ""}>
+        <div style="flex:1">
+          <div class="item-t">${esc(t.title)}</div>
+          <div class="item-m">${t.prio === "high" ? "🔴 Hoch" : t.prio === "low" ? "🔵 Niedrig" : "🟣 Normal"}${t.due ? " · Fällig: " + esc(t.due) : ""}</div>
+        </div>
+        <button class="btn xs danger" aria-label="Löschen">${ic("trash", 14)}</button>
+      </div>`, `prio-${t.prio || "normal"} ${t.done ? "todo-done" : ""}`);
+    c.querySelector(".todo-chk").onchange = e => { t.done = e.target.checked; save(); renderTodos(); };
+    c.querySelector("button").onclick = () => { S.todos = S.todos.filter(x => x.id !== t.id); save(); renderTodos(); };
+    b.append(c);
+  });
+}
+
+/* Tab 4: Kalender (lokaler Anbieter + .ics + Google) */
+function icsParse(txt){
+  const out = [], lines = txt.replace(/\r?\n[ \t]/g, "").split(/\r?\n/); let cur = null;
+  const pd = v => { const m = v.match(/(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?)?(Z)?/); if (!m) return null;
+    const d = m[7] ? new Date(Date.UTC(+m[1], m[2]-1, +m[3], +m[4]||0, +m[5]||0, +m[6]||0)) : new Date(+m[1], m[2]-1, +m[3], +m[4]||0, +m[5]||0, +m[6]||0); return fmtLocal(d); };
+  lines.forEach(l => {
+    if (l === "BEGIN:VEVENT") cur = {}; else if (l === "END:VEVENT") { if (cur?.title && cur.start) out.push({ id: uid(), end: "", notes: "", ...cur }); cur = null; }
+    else if (cur) { const i = l.indexOf(":"); if (i < 0) return; const k = l.slice(0, i).split(";")[0], v = l.slice(i + 1);
+      if (k === "SUMMARY") cur.title = v.replace(/\\,/g, ","); else if (k === "DTSTART") cur.start = pd(v); else if (k === "DTEND") cur.end = pd(v); else if (k === "DESCRIPTION") cur.notes = v.replace(/\\n/g, "\n").replace(/\\,/g, ","); }
+  });
+  return out;
+}
+function icsBuild(){
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Timmefy AI//DE"];
+  S.events.forEach(e => { const s = new Date(e.start), en = e.end ? new Date(e.end) : new Date(s.getTime() + 3600000);
+    L.push("BEGIN:VEVENT", "UID:" + e.id + "@timmefy", "DTSTAMP:" + gDate(new Date()), "DTSTART:" + gDate(s), "DTEND:" + gDate(en),
+      "SUMMARY:" + e.title.replace(/[,;]/g, m => "\\" + m), "DESCRIPTION:" + (e.notes || "").replace(/\n/g, "\\n"), "END:VEVENT"); });
+  L.push("END:VCALENDAR"); return L.join("\r\n");
+}
+let calShowPast = false;
+function renderCal(){
+  const b = $("#dbody"); b.innerHTML = "";
+  const nowS = new Date(Date.now() + 3600000); nowS.setMinutes(0);
+  const f = card(`<h5>Neuer lokaler Termin</h5>
+    <input class="field" id="eTitle" placeholder="Titel">
+    <div class="two">
+      <div><label class="item-m" for="eStart">Beginn</label><input class="field" type="datetime-local" id="eStart"></div>
+      <div><label class="item-m" for="eEnd">Ende (optional)</label><input class="field" type="datetime-local" id="eEnd"></div>
+    </div>
+    <input class="field" id="eNotes" placeholder="Ort oder Notiz (optional)">
+    <div class="row">
+      <button class="btn primary sm" id="eAdd">Lokal speichern</button>
+      <span style="flex:1"></span>
+      <button class="btn xs" id="eImp">.ics Import</button>
+      <button class="btn xs" id="eExp">${ic("down", 14)}.ics Export</button>
+    </div>
+    <input type="file" id="eFile" accept=".ics,text/calendar" hidden>`);
+  f.querySelector("#eStart").value = fmtLocal(nowS); b.append(f);
+  f.querySelector("#eAdd").onclick = () => {
+    const t = f.querySelector("#eTitle").value.trim(), s = f.querySelector("#eStart").value, e = f.querySelector("#eEnd").value, notes = f.querySelector("#eNotes").value.trim();
+    if (!t || !s) { toast("Titel und Beginn werden benötigt."); return; }
+    S.events.push({ id: uid(), title: t, start: s, end: e, notes }); save(); renderCal(); toast("Termin lokal gespeichert.");
+  };
+  f.querySelector("#eExp").onclick = () => S.events.length ? download("timmefy-kalender.ics", icsBuild(), "text/calendar") : toast("Noch keine Termine.");
+  f.querySelector("#eImp").onclick = () => f.querySelector("#eFile").click();
+  f.querySelector("#eFile").onchange = ev => { const file = ev.target.files[0]; if (!file) return; file.text().then(t => { const n = icsParse(t); S.events.push(...n); save(); renderCal(); toast(n.length + " Termine importiert."); }); };
+
+  const filterBar = document.createElement("div"); filterBar.className = "row";
+  filterBar.innerHTML = `<button class="btn xs ${!calShowPast ? "primary" : ""}" id="cUp">Kommende</button><button class="btn xs ${calShowPast ? "primary" : ""}" id="cAll">Alle Termine (${S.events.length})</button>`;
+  filterBar.querySelector("#cUp").onclick = () => { calShowPast = false; renderCal(); };
+  filterBar.querySelector("#cAll").onclick = () => { calShowPast = true; renderCal(); };
+  b.append(filterBar);
+
+  const now = new Date();
+  const list = [...S.events]
+    .filter(e => calShowPast || new Date(e.end || e.start) >= now)
+    .filter(e => matchQ(e.title, e.notes))
+    .sort((a, b) => new Date(a.start) - new Date(b.start));
+
+  if (!list.length) b.append(Object.assign(document.createElement("p"), { className: "hint", textContent: "Keine Termine in dieser Ansicht. Sag z. B.: „Trag morgen um 15 Uhr Zahnarzt ein.“" }));
+  list.forEach(e => {
+    const c = card(`
+      <div class="row" style="justify-content:space-between">
+        <div class="item-t">${esc(e.title)}</div>
+        ${isToday(e.start) ? '<span class="tag">Heute</span>' : ""}
+      </div>
+      <div class="item-m">${fmtNice(e.start)}${e.end ? " – " + fmtNice(e.end) : ""}${e.notes ? " · " + esc(e.notes) : ""}</div>
+      <div class="row">
+        <a class="btn xs" target="_blank" rel="noopener" href="${gcalUrl(e)}">${ic("ext", 14)}Zu Google Kalender</a>
+        <span style="flex:1"></span>
+        <button class="btn xs danger" aria-label="Löschen">${ic("trash", 14)}</button>
+      </div>`);
+    c.querySelector("button").onclick = () => { S.events = S.events.filter(x => x.id !== e.id); save(); renderCal(); };
+    b.append(c);
+  });
+}
+
+/* Tab 5: Web-Hub / Lesezeichen (weniger Browser-Tabs nötig) */
+function renderLinks(){
+  const b = $("#dbody"); b.innerHTML = "";
+  const f = card(`<h5>Website / Web-App im Hub speichern</h5>
+    <div class="two">
+      <input class="field" id="lTitle" placeholder="Name (z. B. Bank, Uni, Bahn)">
+      <input class="field" id="lCat" placeholder="Kategorie (z. B. Alltag)">
+    </div>
+    <div class="row">
+      <input class="field" id="lUrl" placeholder="https://…" style="flex:1">
+      <button class="btn primary sm" id="lAdd">Hinzufügen</button>
+    </div>`);
+  b.append(f);
+  f.querySelector("#lAdd").onclick = () => {
+    const title = f.querySelector("#lTitle").value.trim(), rawUrl = f.querySelector("#lUrl").value.trim(), cat = f.querySelector("#lCat").value.trim() || "Allgemein";
+    if (!title || !rawUrl) return;
+    const url = /^https?:\/\//i.test(rawUrl) ? rawUrl : "https://" + rawUrl;
+    S.links.unshift({ id: uid(), title, url, cat }); save(); renderLinks();
+  };
+
+  const filtered = S.links.filter(l => matchQ(l.title, l.url, l.cat));
+  if (!filtered.length) { b.append(Object.assign(document.createElement("p"), { className: "hint", textContent: "Keine Links gefunden." })); return; }
+
+  const grid = document.createElement("div"); grid.className = "bm-grid";
+  filtered.forEach(l => {
+    const item = document.createElement("div"); item.className = "bm-card";
+    item.innerHTML = `
+      <a class="bm-link" href="${esc(l.url)}" target="_blank" rel="noopener">
+        <span class="bm-fav">${esc(l.title.slice(0, 1).toUpperCase())}</span>
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.title)}</span>
+      </a>
+      <div class="row" style="justify-content:space-between;margin-top:auto">
+        <span class="item-m" style="font-size:11.5px">${esc(l.cat || "Link")}</span>
+        <button class="btn xs danger" style="padding:2px 6px" aria-label="Entfernen">${ic("x", 13)}</button>
+      </div>`;
+    item.querySelector("button").onclick = () => { S.links = S.links.filter(x => x.id !== l.id); save(); renderLinks(); };
+    grid.append(item);
+  });
+  b.append(grid);
+}
+
+/* Tab 6: E-Mail */
+function renderMail(){
+  const b = $("#dbody"); b.innerHTML = "";
+  const f = card(`<h5>E-Mail vorbereiten</h5>
+    <input class="field" id="mTo" placeholder="An (E-Mail-Adresse)" type="email">
+    <input class="field" id="mSub" placeholder="Betreff">
+    <textarea class="field" id="mBody" placeholder="Text …" style="min-height:105px"></textarea>
+    <div class="row">
+      <button class="btn primary sm" id="mOpen">${ic("mail", 15)}Mail-App</button>
+      <button class="btn sm" id="mGm">${ic("ext", 15)}Gmail</button>
+      <button class="btn sm" id="mCopy">${ic("copy", 15)}Text kopieren</button>
+      <button class="btn sm" id="mSave">Merken</button>
+    </div>
+    <div class="row"><button class="btn xs" id="mAI">Von Timmefy formulieren lassen</button></div>`);
+  b.append(f);
+  const get = () => ({ to: f.querySelector("#mTo").value.trim(), subject: f.querySelector("#mSub").value.trim(), body: f.querySelector("#mBody").value });
+  f.querySelector("#mOpen").onclick = () => { location.href = mailtoUrl(get()); };
+  f.querySelector("#mGm").onclick = () => window.open(gmailUrl(get()), "_blank", "noopener");
+  f.querySelector("#mCopy").onclick = () => { const d = get(); copyText(`Betreff: ${d.subject}\n\n${d.body}`, "Betreff & Text kopiert!"); };
+  f.querySelector("#mSave").onclick = () => { const d = get(); if (!d.subject && !d.body) return; S.drafts.unshift({ id: uid(), ts: Date.now(), ...d }); save(); renderMail(); toast("Entwurf lokal gespeichert."); };
+  f.querySelector("#mAI").onclick = () => { const d = get(); $("#input").value = `Schreib einen E-Mail-Entwurf${d.to ? " an " + d.to : ""}${d.subject ? " zum Thema „" + d.subject + "“" : ""}.${d.body ? " Meine Stichpunkte: " + d.body : ""}`; autosize(); closeTools(); $("#input").focus(); };
+
+  const list = S.drafts.filter(d => matchQ(d.to, d.subject, d.body));
+  if (!list.length) b.append(Object.assign(document.createElement("p"), { className: "hint", textContent: "Keine Entwürfe. Sag z. B.: „Schreib eine Mail an Anna und sag den Termin ab.“" }));
+  list.forEach(d => {
+    const c = card(`<div class="item-t"></div><div class="item-m"></div>
+      <div class="row">
+        <a class="btn xs">${ic("mail", 14)}Mail</a>
+        <a class="btn xs" target="_blank" rel="noopener">${ic("ext", 14)}Gmail</a>
+        <button class="btn xs" data-a="cp">${ic("copy", 14)}</button>
+        <button class="btn xs" data-a="edit">Bearbeiten</button>
+        <span style="flex:1"></span>
+        <button class="btn xs danger" data-a="del" aria-label="Löschen">${ic("trash", 14)}</button>
+      </div>`);
+    c.querySelector(".item-t").textContent = d.subject || "(ohne Betreff)";
+    c.querySelector(".item-m").textContent = (d.to ? "An: " + d.to + " · " : "") + d.body.slice(0, 110);
+    const [a1, a2] = c.querySelectorAll("a"); a1.href = mailtoUrl(d); a2.href = gmailUrl(d);
+    c.querySelector('[data-a="cp"]').onclick = () => copyText(`${d.subject}\n\n${d.body}`);
+    c.querySelector('[data-a="del"]').onclick = () => { S.drafts = S.drafts.filter(x => x.id !== d.id); save(); renderMail(); };
+    c.querySelector('[data-a="edit"]').onclick = () => { f.querySelector("#mTo").value = d.to; f.querySelector("#mSub").value = d.subject; f.querySelector("#mBody").value = d.body; S.drafts = S.drafts.filter(x => x.id !== d.id); save(); f.scrollIntoView(); };
+    b.append(c);
+  });
+}
+
+/* Tab 7: Nützliche Alltags-Tools (Fokus-Timer & Rechner) */
+function renderToolsTab(){
+  const b = $("#dbody"); b.innerHTML = "";
+  // Fokus-Timer
+  const tCard = card(`
+    <h5>Fokus-Timer &amp; Wecker</h5>
+    <div class="timer-big" id="timerDisplay">${fmtSec(timerLeft)}</div>
+    <div class="item-m" style="text-align:center">${esc(timerLabel)}</div>
+    <div class="row" style="justify-content:center">
+      <button class="btn primary sm" id="tm25">25 Min Fokus</button>
+      <button class="btn sm" id="tm5">5 Min Pause</button>
+      <button class="btn sm" id="tm10">10 Min</button>
+      <button class="btn sm danger" id="tmStop">Stopp</button>
+    </div>
+    <div class="row">
+      <input class="field" type="number" id="tmCustom" min="1" max="240" placeholder="Eigene Minuten" style="flex:1">
+      <button class="btn sm" id="tmGo">Start</button>
+    </div>
+  `);
+  tCard.querySelector("#tm25").onclick = () => startTimer(25 * 60, "Pomodoro Fokus (25 Min)");
+  tCard.querySelector("#tm5").onclick = () => startTimer(5 * 60, "Kurze Pause (5 Min)");
+  tCard.querySelector("#tm10").onclick = () => startTimer(10 * 60, "10-Minuten-Timer");
+  tCard.querySelector("#tmStop").onclick = () => { stopTimer(); timerLeft = 1500; $("#timerDisplay").textContent = "25:00"; };
+  tCard.querySelector("#tmGo").onclick = () => { const m = +tCard.querySelector("#tmCustom").value; if (m > 0) startTimer(m * 60, `${m} Min. Timer`); };
+  b.append(tCard);
+
+  // Schnellrechner
+  const cCard = card(`
+    <h5>Schnellrechner</h5>
+    <div class="row">
+      <input class="field" id="calcIn" placeholder="z. B. (149.90 * 3) / 1.19" style="flex:1">
+      <button class="btn primary sm" id="calcEq">=</button>
+    </div>
+    <div class="item-t" id="calcOut" style="font-size:18px;padding-left:4px">Ergebnis: –</div>
+  `);
+  const evalCalc = () => {
+    const raw = cCard.querySelector("#calcIn").value.replace(/,/g, ".").replace(/[^0-9+\-*/().%\s]/g, "");
+    if (!raw.trim()) return;
+    try {
+      const val = Function(`"use strict"; return (${raw})`)();
+      cCard.querySelector("#calcOut").textContent = isFinite(val) ? "Ergebnis: " + Number(val.toFixed(6)).toLocaleString("de-DE") : "Ungültige Eingabe";
+    } catch { cCard.querySelector("#calcOut").textContent = "Ungültige Eingabe"; }
+  };
+  cCard.querySelector("#calcEq").onclick = evalCalc;
+  cCard.querySelector("#calcIn").addEventListener("keydown", e => { if (e.key === "Enter") evalCalc(); });
+  b.append(cCard);
+}
+
+/* Tab 8: Lokal & Sync (Lokaler Anbieter-Hub & Backup/Restore) */
+function renderSyncTab(){
+  const b = $("#dbody"); b.innerHTML = "";
+  const bytes = new Blob([localStorage.getItem(KEY) || ""]).size;
+  const kb = (bytes / 1024).toFixed(1);
+  const lastB = S.settings.lastBackup ? new Date(S.settings.lastBackup).toLocaleString("de-DE") : "Noch kein Backup erstellt";
+
+  const info = card(`
+    <h5>Lokaler Datenspeicher (Timmefy Local Provider)</h5>
+    <p class="item-m" style="margin:0">Deine Notizen, Aufgaben, Termine, Lesezeichen, E-Mail-Entwürfe und Chats werden direkt lokal auf deinem Gerät gespeichert – unabhängig von Cloud-Konten und sofort offline verfügbar.</p>
+    <div class="stat-grid">
+      <div class="stat-box"><b>${S.notes.length}</b><span>Notizen</span></div>
+      <div class="stat-box"><b>${S.todos.length}</b><span>Aufgaben</span></div>
+      <div class="stat-box"><b>${S.events.length}</b><span>Termine</span></div>
+      <div class="stat-box"><b>${S.links.length}</b><span>Web-Links</span></div>
+      <div class="stat-box"><b>${S.chats.length}</b><span>Chats</span></div>
+      <div class="stat-box"><b>${kb} KB</b><span>Speicherplatz</span></div>
+    </div>
+    <div class="item-m">Letztes Backup: <b>${esc(lastB)}</b></div>
+  `);
+  b.append(info);
+
+  const bk = card(`
+    <h5>Sicherung &amp; Geräte-Transfer</h5>
+    <p class="item-m" style="margin:0">Exportiere deinen gesamten lokalen Workspace als Datei, um ihn zu sichern oder auf einem anderen Gerät wiederherzustellen.</p>
+    <div class="row">
+      <button class="btn primary sm" id="bkSave">${ic("down", 15)}Komplett-Backup herunterladen</button>
+      <button class="btn sm" id="bkLoad">Backup einspielen (.json)</button>
+      <input type="file" id="bkFile" accept=".json,application/json" hidden>
+    </div>
+    <label class="sw" style="margin-top:4px"><span style="font-size:13px">API-Keys mit ins Backup aufnehmen</span><input type="checkbox" id="bkKeys"></label>
+  `);
+  bk.querySelector("#bkSave").onclick = () => {
+    const withKeys = bk.querySelector("#bkKeys").checked;
+    const copy = JSON.parse(JSON.stringify(S));
+    if (!withKeys) copy.providers.forEach(p => p.key = "");
+    S.settings.lastBackup = Date.now(); save();
+    download(`timmefy-workspace-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(copy, null, 2), "application/json");
+    renderSyncTab(); toast("Backup gespeichert!");
+  };
+  bk.querySelector("#bkLoad").onclick = () => bk.querySelector("#bkFile").click();
+  bk.querySelector("#bkFile").onchange = ev => {
+    const file = ev.target.files[0]; if (!file) return;
+    file.text().then(txt => {
+      try {
+        const imp = JSON.parse(txt);
+        if (!imp || typeof imp !== "object") throw new Error("Ungültiges Format");
+        if (confirm("Möchtest du den aktuellen lokalen Stand durch das Backup ersetzen? (Abbrechen = nur fehlende Einträge ergänzen)")) {
+          const keepKeys = Object.fromEntries(S.providers.map(p => [p.id, p.key]));
+          Object.assign(S, imp);
+          if (Array.isArray(S.providers)) S.providers.forEach(p => { if (!p.key && keepKeys[p.id]) p.key = keepKeys[p.id]; });
+        } else {
+          if (Array.isArray(imp.notes)) S.notes.push(...imp.notes.filter(x => !S.notes.some(y => y.id === x.id)));
+          if (Array.isArray(imp.todos)) S.todos.push(...imp.todos.filter(x => !S.todos.some(y => y.id === x.id)));
+          if (Array.isArray(imp.events)) S.events.push(...imp.events.filter(x => !S.events.some(y => y.id === x.id)));
+          if (Array.isArray(imp.links)) S.links.push(...imp.links.filter(x => !S.links.some(y => y.id === x.id)));
+        }
+        save(); renderAll(); renderSyncTab(); toast("Backup erfolgreich eingespielt!");
+      } catch (e) { toast("Fehler beim Import: " + e.message); }
+    });
+  };
+  b.append(bk);
+}
+
+function openTools(){ $("#drawer").hidden = false; renderTab(); closeSide(); }
+function closeTools(){ $("#drawer").hidden = true; }
+
+/* ---------- Einstellungen ---------- */
+let draft = [], editId = null;
+const dp = () => draft.find(p => p.id === editId);
+const SAMPLE = { de: "Hallo, ich bin Timmefy. So klinge ich, wenn ich dir etwas vorlese.", fr: "Bonjour, je suis Timmefy. Voilà comment je sonne quand je lis à voix haute.", es: "Hola, soy Timmefy. Así sueno cuando leo en voz alta.", it: "Ciao, sono Timmefy. Ecco come suono quando leggo ad alta voce." };
+function openSettings(id){
+  $("#sName").value = S.settings.name; $("#sLang").value = S.settings.lang; $("#sWake").value = S.settings.wakeExtra || "";
+  $("#sTts").checked = S.settings.tts; $("#sRate").value = S.settings.rate; $("#rateVal").textContent = (+S.settings.rate).toFixed(2) + "×";
+  draft = JSON.parse(JSON.stringify(S.providers));
+  editId = (typeof id === "string" && draft.some(p => p.id === id)) ? id : curProv().id;
+  $("#pAddRow").hidden = true; renderProvEditor(); fillVoices(S.settings.voiceURI);
+  $("#settings").hidden = false; closeSide();
+}
+function renderProvEditor(){
+  const sel = $("#pSel"); sel.innerHTML = "";
+  draft.forEach(p => { const o = document.createElement("option"); o.value = p.id; o.textContent = p.name || "(ohne Namen)"; sel.append(o); });
+  sel.value = editId;
+  const p = dp(); if (!p) return;
+  $("#pName").value = p.name; $("#pType").value = p.type; $("#pBase").value = p.base; $("#pKey").value = p.key || "";
+  $("#pModel").value = p.model || ""; $("#pVision").value = p.vision || "";
+  $("#pKey").placeholder = p.nokey ? "nicht nötig" : "API-Key einfügen";
+  const dl = $("#modelList"); dl.innerHTML = "";
+  (p.models || []).forEach(m => { const o = document.createElement("option"); o.value = m; dl.append(o); });
+  const pk = $("#pPick"); pk.innerHTML = ""; pk.hidden = !(p.models || []).length;
+  if (!pk.hidden) {
+    const f = document.createElement("option"); f.value = ""; f.textContent = `– aus ${p.models.length} geladenen Modellen wählen –`; pk.append(f);
+    p.models.forEach(m => { const o = document.createElement("option"); o.value = m; o.textContent = m; pk.append(o); });
+    pk.value = p.models.includes(p.model) ? p.model : "";
+  }
+  const hnt = $("#pKeyHint"); hnt.textContent = "";
+  if (p.keyUrl) { const a = document.createElement("a"); a.href = p.keyUrl; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Key bei " + (p.preset && PRESETS[p.preset] ? PRESETS[p.preset].name : "Anbieter") + " erstellen"; hnt.append(a); }
+  $("#pDel").hidden = draft.length < 2;
+}
+function fillVoices(sel){
+  const s = $("#sVoice"), L = langVoices($("#sLang").value); s.innerHTML = "";
+  const a = document.createElement("option"); a.value = ""; a.textContent = L.length ? "Automatisch (beste Stimme)" : "Keine Stimmen gefunden"; s.append(a);
+  L.forEach(v => { const o = document.createElement("option"); o.value = v.voiceURI; o.textContent = (voiceScore(v) >= 4 ? "★ " : "") + v.name + (v.localService ? "" : " (online)"); s.append(o); });
+  s.value = sel || ""; if (s.selectedIndex < 0) s.value = "";
+}
+function saveSettings(){
+  S.settings.name = $("#sName").value.trim(); S.settings.lang = $("#sLang").value; S.settings.wakeExtra = $("#sWake").value.trim(); S.settings.tts = $("#sTts").checked;
+  S.settings.voiceURI = $("#sVoice").value; S.settings.rate = +$("#sRate").value || 1;
+  const added = draft.filter(p => !S.providers.some(o => o.id === p.id)).pop();
+  const keep = draft.filter(p => p.name || p.base);
+  if (keep.length) S.providers = keep;
+  S.providers.forEach(p => { p.name = p.name || "Anbieter"; });
+  if (added && S.providers.some(p => p.id === added.id)) S.settings.provider = added.id;
+  if (!S.providers.some(p => p.id === S.settings.provider)) S.settings.provider = S.providers[0].id;
+  save(); $("#settings").hidden = true; stopSpeak(); renderAll(); toast("Gespeichert.");
+  if (rec) { stopRec(); if (wakeOn) { wantListen = true; startRec(); } }
+}
+
+/* ---------- UI-Verdrahtung ---------- */
+function autosize(){ const t = $("#input"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 160) + "px"; }
+function openSide(){ $("#side").classList.add("open"); if (!$(".scrim")) { const s = document.createElement("div"); s.className = "scrim"; s.onclick = closeSide; document.body.append(s); } }
+function closeSide(){ $("#side").classList.remove("open"); document.querySelector(".scrim")?.remove(); }
+$("#menuBtn").onclick = openSide;
+$("#newChat").onclick = () => { if (busy) return; stopSpeak(); S.active = null; nextPid = null; save(); renderAll(); closeSide(); $("#input").focus(); };
+$("#openTools").onclick = openTools; $("#toolsTopBtn").onclick = openTools; $("#closeTools").onclick = closeTools;
+$("#topTimer").onclick = () => { tab = "tools"; openTools(); };
+document.querySelectorAll("#dTabs button").forEach(b => b.onclick = () => { tab = b.dataset.tab; renderTab(); });
+$("#dSearch").addEventListener("input", e => { wsQuery = e.target.value.trim().toLowerCase(); renderTab(); });
+$("#openSettings").onclick = () => openSettings(); $("#closeSettings").onclick = () => $("#settings").hidden = true;
+$("#saveSettings").onclick = saveSettings;
+$("#settings").addEventListener("click", e => { if (e.target.id === "settings") $("#settings").hidden = true; });
+$("#provSel").onchange = e => { S.settings.provider = e.target.value; save(); renderProvider(); renderThread(); const p = curProv(); if (!p.model) toast("Für diesen Anbieter ist noch kein Modell gewählt – siehe Einstellungen."); };
+$("#stopSpeakBtn").onclick = stopSpeak;
+Object.entries(PRESETS).forEach(([k, v]) => { const o = document.createElement("option"); o.value = k; o.textContent = v.name; $("#pPreset").append(o); });
+[["pName", "name"], ["pType", "type"], ["pBase", "base"], ["pKey", "key"], ["pModel", "model"], ["pVision", "vision"]].forEach(([id, k]) => $("#" + id).addEventListener("input", () => {
+  const p = dp(); if (!p) return; p[k] = $("#" + id).value.trim();
+  if (k === "name") $("#pSel").selectedOptions[0].textContent = p.name || "(ohne Namen)";
+  if (k === "model" && $("#pPick").options.length) $("#pPick").value = p.models?.includes(p.model) ? p.model : "";
+}));
+$("#pPick").onchange = e => { const p = dp(); if (p && e.target.value) { p.model = e.target.value; $("#pModel").value = p.model; } };
+$("#pSel").onchange = e => { editId = e.target.value; renderProvEditor(); };
+$("#pAddBtn").onclick = () => { $("#pAddRow").hidden = !$("#pAddRow").hidden; };
+$("#pAddOk").onclick = () => {
+  const pid = $("#pPreset").value, dup = pid === "custom" || draft.some(x => x.id === pid);
+  const np = mkProv(pid, dup ? { id: uid() } : {}); draft.push(np); editId = np.id; $("#pAddRow").hidden = true; renderProvEditor();
+  toast("Angelegt – trag jetzt den API-Key ein und speichere.");
+};
+$("#pDel").onclick = () => { if (draft.length < 2) return; draft = draft.filter(p => p.id !== editId); editId = draft[0].id; renderProvEditor(); };
+$("#pLoad").onclick = async () => {
+  const p = dp(); if (!p) return;
+  if (!p.base) return toast("Bitte zuerst die API-Adresse eintragen.");
+  if (!p.key && !p.nokey) return toast("Bitte zuerst den API-Key eintragen.");
+  const b = $("#pLoad"); b.disabled = true; b.textContent = "Lade …";
+  try { p.models = await fetchModels(p); renderProvEditor(); toast(p.models.length + " Modelle geladen – wähle eines aus der Liste."); }
+  catch (e) { toast("Modelle konnten nicht geladen werden: " + e.message); }
+  finally { b.disabled = false; b.textContent = "Modelle laden"; }
+};
+$("#sLang").onchange = () => fillVoices("");
+$("#sRate").oninput = e => { $("#rateVal").textContent = (+e.target.value).toFixed(2) + "×"; };
+$("#sVoiceTest").onclick = () => {
+  if (speaking) return stopSpeak();
+  const lang = $("#sLang").value; speak(SAMPLE[lang.slice(0, 2)] || "Hello, I'm Timmefy. This is how I sound when I read aloud to you.", { lang, voiceURI: $("#sVoice").value, rate: +$("#sRate").value });
+};
+$("#wakeBtn").onclick = toggleWake; $("#micBtn").onclick = toggleMic;
+$("#sendBtn").onclick = () => { if (busy) { abortC?.abort(); stopSpeak(); } else send($("#input").value); };
+$("#input").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send($("#input").value); } });
+$("#input").addEventListener("input", autosize);
+$("#input").addEventListener("paste", e => { const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith("image/")); if (f) { e.preventDefault(); loadFile(f); } });
+$("#attach").onclick = () => $("#file").click();
+$("#file").onchange = e => { loadFile(e.target.files[0]); e.target.value = ""; };
+$("#prevX").onclick = clearPending;
+$("#camBtn").onclick = () => camStream ? camStop() : camStart();
+$("#camOff").onclick = () => camStop();
+$("#flip").onclick = () => { facing = facing === "user" ? "environment" : "user"; camStart(); };
+$("#snap").onclick = () => { const f = grabFrame(); if (!f) return toast("Kein Kamerabild verfügbar."); setPending(f); $("#input").focus(); toast("Foto angehängt – stell deine Frage dazu."); };
+$("#sendCam").onchange = e => { S.settings.sendCam = e.target.checked; save(); };
+$("#exportAll").onclick = () => { const copy = JSON.parse(JSON.stringify(S)); copy.providers.forEach(p => p.key = ""); download("timmefy-export.json", JSON.stringify(copy, null, 2), "application/json"); };
+$("#wipe").onclick = () => { if (confirm("Wirklich alle Chats, Notizen, Aufgaben, Termine und Keys von diesem Browser löschen?")) { localStorage.removeItem(KEY); location.reload(); } };
+document.addEventListener("keydown", e => { if (e.key === "Escape") { if (speaking) stopSpeak(); $("#settings").hidden = true; closeTools(); closeSide(); } });
+if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => { if (!$("#settings").hidden) fillVoices($("#sVoice").value); };
+window.addEventListener("beforeunload", () => { camStop(); stopRec(); });
+
+if (!S.active || !chat()) S.active = null;
+renderAll(); autosize();
+</script>
+</body>
+</html>
